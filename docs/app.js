@@ -45,7 +45,7 @@ function trackMenuClick(menuName) {
 // ── 패치노트 설정 (여기만 수정하면 됩니다) ──────────────────────────────
 const PATCH_NOTES = {
   version: "v1.1.2",
-  date: "2026-11-24",
+  date: "2026-12-02",
   items: [
     { type: "notice",  text: "이걸 배포한지 벌써 3개월이 됐네요. 사용하면서 불편한게 있으시면 편하게 연락주세요!" },
     { type: "new",     text: "메인화면 7번째 기능 「건축물대장 조회」 추가"},
@@ -5868,7 +5868,7 @@ const yearState = {
     yEraChoice: "after2004",
     yOccupancyType: "neighborhood",
     yAutoCalcAreas: "yes",
-    yPermitdate: "2026-11-24",
+    yPermitdate: "2026-12-02",
     yTotalArea: "1500",
     yAboveGroundFloors: "4",
     yBasementFloors: "0",
@@ -19361,6 +19361,9 @@ renderHomeMeta();
   load();
   setInterval(load, 10 * 60 * 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+  // 안드로이드 앱(WebView)은 복귀 시 visibilitychange가 안 오거나 타이머가 멈춰 있어 예전 값이 남음 → focus/pageshow에서도 갱신
+  window.addEventListener('focus', load);
+  window.addEventListener('pageshow', load);
 })();
 
 // ── 개발자 모드 숨겨진 토글 (버전 5번 탭) ────────────────────────────────
