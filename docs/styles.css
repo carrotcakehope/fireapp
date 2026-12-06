@@ -7612,6 +7612,14 @@ html[data-theme="light"] .fac-photo-source-badge {
   word-break: keep-all;
 }
 
+/* PC는 의견 보내기 창과 같은 폭으로 넓힘. 모바일은 그대로 */
+@media (min-width: 768px) {
+  .pn-box {
+    max-width: 520px;
+    padding: 28px;
+  }
+}
+
 @media (max-width: 480px) {
   .pn-overlay {
     padding: 12px;
