@@ -7367,6 +7367,30 @@ html[data-theme="light"] .fac-photo-source-badge {
   background: var(--bg);
 }
 
+.pn-feature.is-link {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pn-feature.is-link:active {
+  transform: scale(0.99);
+}
+
+.pn-feature-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.pn-feature-go {
+  flex-shrink: 0;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--text-dim);
+}
+
 .pn-feature-icon .ic {
   display: block;
   width: 40px;

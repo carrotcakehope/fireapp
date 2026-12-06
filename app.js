@@ -47,12 +47,17 @@ const PATCH_NOTES = {
   version: "v1.1.3",
   date: "2026-12-06",
   // type: notice(맨 위 문장) / event(감사 이벤트 카드, 마감 후 자동으로 빠짐) / new(아이콘 카드) / improve(바뀐 점) / fix(고친 점)
-  // new 항목은 desc(한 줄 설명), icon(index.html의 <symbol> id), accent(red/green/blue/amber)를 선택으로 적는다.
+  // new 항목은 desc(한 줄 설명), icon(index.html의 <symbol> id), accent(red/green/blue/amber),
+  // open(누르면 실행할 메인 메뉴 버튼 id)을 선택으로 적는다.
   // 없는 type은 자동으로 빠진다.
   items: [
     { type: "event",   text: "응원해주신 덕분에 이 앱이 소방청 하반기 특별성과에 선정됐어요. 고마운 마음을 담아 추첨을 통해 커피 기프티콘을 보내드려요." },
-    { type: "new",     text: "건축물대장 조회", desc: "메인화면 7번째 메뉴", icon: "i-plan", accent: "blue" },
+    { type: "new",     text: "건축물대장 조회", desc: "메인화면 7번째 메뉴", icon: "i-plan", accent: "blue", open: "open-building-register" },
+    { type: "improve", text: "의견보내기 기능 개선" },
+    { type: "improve", text: "메인 아이콘 외관 변경" },
+    { type: "improve", text: "소방시설 도감 수록 내용 등 리뉴얼 중" },
     { type: "improve", text: "업데이트 소식 창 디자인 변경" },
+    { type: "fix",     text: "첫 화면에서 강제 뒤로가기 현상 버그 수정" },
   ],
 };
 
@@ -19593,11 +19598,14 @@ applyDevMode();
     var icon = item.icon
       ? '<div class="pn-feature-icon"><svg class="ic a-' + (item.accent || 'red') + '" aria-hidden="true"><use href="#' + item.icon + '"/></svg></div>'
       : '';
-    bodyHtml += '<div class="pn-feature">' + icon +
-      '<div><div class="pn-feature-kicker">새 기능</div>' +
+    var tag = item.open ? 'button' : 'div';
+    bodyHtml += '<' + tag + ' class="pn-feature' + (item.open ? ' is-link' : '') + '"' +
+      (item.open ? ' type="button" data-open="' + item.open + '"' : '') + '>' + icon +
+      '<div class="pn-feature-main"><div class="pn-feature-kicker">새 기능</div>' +
       '<div class="pn-feature-title">' + item.text + '</div>' +
       (item.desc ? '<div class="pn-feature-desc">' + item.desc + '</div>' : '') +
-      '</div></div>';
+      '</div>' + (item.open ? '<span class="pn-feature-go" aria-hidden="true">›</span>' : '') +
+      '</' + tag + '>';
   });
 
   var sections = [['improve', '바뀐 점'], ['fix', '고친 점']];
@@ -19642,6 +19650,16 @@ applyDevMode();
 
   // 이벤트 참여하기: 업데이트 창 안의 클릭은 뒤로가기 연료를 안 쌓으므로,
   // 응모 화면을 열기 전에 연료 1칸을 직접 쌓아 뒤로가기가 앱 종료로 새지 않게 한다.
+  // 새 기능 카드: 창을 닫고 해당 메인 메뉴 버튼을 대신 눌러 그 화면으로 이동
+  // (창을 먼저 닫아야 일반 클릭처럼 뒤로가기 연료가 쌓인다)
+  modal.querySelectorAll('.pn-feature[data-open]').forEach(function (card) {
+    card.addEventListener('click', function () {
+      var target = document.getElementById(card.getAttribute('data-open'));
+      closePn();
+      if (target) target.click();
+    });
+  });
+
   var pnEventBtn = modal.querySelector('.pn-event-btn');
   if (pnEventBtn) {
     pnEventBtn.addEventListener('click', function () {
