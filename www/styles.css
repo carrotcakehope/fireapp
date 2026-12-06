@@ -4688,8 +4688,22 @@ html:has(.reminder-modal-overlay:not(.hidden), .pn-overlay:not(.hidden), .fac-mo
   padding: 24px;
   width: 100%;
   max-width: 360px;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-shadow: var(--shadow-lg);
   animation: fadeUp 0.18s ease;
+}
+
+/* 안내창·업데이트 창은 휠·터치로 스크롤만 되고 스크롤 막대는 숨김 (둥근 모서리 밖으로 튀어나와 보여서) */
+.reminder-modal-box,
+.pn-box {
+  scrollbar-width: none;
+}
+.reminder-modal-box::-webkit-scrollbar,
+.pn-box::-webkit-scrollbar {
+  display: none;
 }
 
 .reminder-modal-title {
@@ -7321,6 +7335,11 @@ html[data-theme="light"] .fac-photo-source-badge {
 .pn-box {
   width: 100%;
   max-width: 400px;
+  /* 화면(PC 확대 포함)보다 길면 창 안에서 스크롤 — 뒤 화면은 잠겨 있으므로 */
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--surface);
   border: 1px solid var(--border2);
   border-radius: 20px;
@@ -7544,8 +7563,9 @@ html[data-theme="light"] .fac-photo-source-badge {
 
 .ev-schedule {
   display: grid;
-  grid-template-columns: 40px 1fr;
-  row-gap: 3px;
+  grid-template-columns: max-content 1fr;
+  column-gap: 14px;
+  row-gap: 4px;
   margin: 0 0 14px;
   padding: 9px 12px;
   border-radius: 12px;
