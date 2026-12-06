@@ -44,15 +44,33 @@ function trackMenuClick(menuName) {
 
 // ── 패치노트 설정 (여기만 수정하면 됩니다) ──────────────────────────────
 const PATCH_NOTES = {
-  version: "v1.1.2",
-  date: "2026-12-02",
+  version: "v1.1.3",
+  date: "2026-12-06",
+  // type: notice(맨 위 문장) / event(감사 이벤트 카드, 마감 후 자동으로 빠짐) / new(아이콘 카드) / improve(바뀐 점) / fix(고친 점)
+  // new 항목은 desc(한 줄 설명), icon(index.html의 <symbol> id), accent(red/green/blue/amber)를 선택으로 적는다.
+  // 없는 type은 자동으로 빠진다.
   items: [
-    { type: "notice",  text: "이걸 배포한지 벌써 3개월이 됐네요. 사용하면서 불편한게 있으시면 편하게 연락주세요!" },
-    { type: "new",     text: "메인화면 7번째 기능 「건축물대장 조회」 추가"},
-    { type: "improve", text: "① 의견보내기 기능 개선<br>② 메인 아이콘 외관 변경<br>③ 소방시설 도감 수록 내용 등 리뉴얼중" },
-    { type: "fix",     text: "첫 화면에서 강제 뒤로가기 현상 버그 수정" },
+    { type: "event",   text: "응원해주신 덕분에 이 앱이 소방청 하반기 특별성과에 선정됐어요. 고마운 마음을 담아 추첨을 통해 커피 기프티콘을 보내드려요." },
+    { type: "new",     text: "건축물대장 조회", desc: "메인화면 7번째 메뉴", icon: "i-plan", accent: "blue" },
+    { type: "improve", text: "업데이트 소식 창 디자인 변경" },
   ],
 };
+
+// ── 감사 이벤트 ─────────────────────────────────────────────────────────
+// 마감 시각이 지나면 업데이트 창 카드·의견 보내기 입구가 자동으로 사라진다.
+// 서버(worker/src/event.js EVENTS)도 같은 id·마감으로 맞춰 둘 것.
+const THANKS_EVENT = {
+  id: "2026-thanks",
+  endsAt: Date.parse("2026-12-25T00:00:00+09:00"), // 12월 24일까지 응모
+  deadlineLabel: "12월 24일까지",
+  articleUrl: "https://fpn119.co.kr/259938",
+};
+function isThanksEventOpen() {
+  return Date.now() < THANKS_EVENT.endsAt;
+}
+function hasEnteredThanksEvent() {
+  try { return localStorage.getItem("eventEntered:" + THANKS_EVENT.id) === "1"; } catch (e) { return false; }
+}
 // ────────────────────────────────────────────────────────────────────────
 
 const statusMeta = {
@@ -5868,7 +5886,7 @@ const yearState = {
     yEraChoice: "after2004",
     yOccupancyType: "neighborhood",
     yAutoCalcAreas: "yes",
-    yPermitdate: "2026-12-02",
+    yPermitdate: "2026-12-06",
     yTotalArea: "1500",
     yAboveGroundFloors: "4",
     yBasementFloors: "0",
@@ -17326,6 +17344,11 @@ history.replaceState({ screen: 'home' }, '');
       window._feedbackClose();
       return;
     }
+    // 이벤트 응모 모달이 열려 있으면 모달만 닫기
+    if (window._eventIsOpen && window._eventIsOpen()) {
+      window._eventClose();
+      return;
+    }
 
     const current = getCurrentScreen();
     if (window.__bl) window.__bl('HB scr=' + current + ' len=' + history.length);
@@ -17379,6 +17402,13 @@ history.replaceState({ screen: 'home' }, '');
     _appHistoryFuelDepth++;
     if (window.__bl) window.__bl('FUEL+ (' + getCurrentScreen() + ') len=' + history.length);
   }, true);
+
+  // 위 리스너가 건너뛴 클릭(패치노트 모달 안)에서 새 모달을 열 때 연료를 직접 쌓는 용도.
+  // 반드시 클릭 핸들러 안(사용자 제스처)에서만 부를 것.
+  window._appAddFuel = function () {
+    history.pushState({ screen: getCurrentScreen(), appFuel: true }, '');
+    _appHistoryFuelDepth++;
+  };
 
   // ── 화면 좌상단 ← 버튼 = 갤럭시 하드웨어 뒤로가기와 동일 동작 ──────────────
   // 개별 back 버튼의 옛 showScreen 리스너 대신, 모든 .back-btn 클릭을 capture 단계에서
@@ -19121,6 +19151,7 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
     if (contextNote) contextNote.textContent = opts.contextLabel || '';
     if (opts.category && !categoryEl.value) categoryEl.value = opts.category;
     setError('');
+    syncEventEntry();
     modal.classList.remove('hidden');
   }
   window.openFeedback = open;
@@ -19163,6 +19194,25 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
 
   window._feedbackIsOpen = function () { return !modal.classList.contains('hidden'); };
   window._feedbackClose = close;
+  window._getFeedbackDeviceId = getDeviceId;
+
+  // 맨 위 감사 이벤트 입구 (마감 후엔 안 보임)
+  var eventEntry = document.getElementById('feedback-event-entry');
+  var eventEntrySub = document.getElementById('feedback-event-sub');
+  function syncEventEntry() {
+    if (!isThanksEventOpen()) { eventEntry.classList.add('hidden'); return; }
+    var entered = hasEnteredThanksEvent();
+    eventEntry.classList.remove('hidden');
+    eventEntry.disabled = entered;
+    eventEntrySub.textContent = entered ? '응모 완료 · 12월 25일 발송' : THANKS_EVENT.deadlineLabel + ' 응모';
+    eventEntry.querySelector('.ev-entry-go').classList.toggle('hidden', entered);
+  }
+  window._syncFeedbackEventEntry = syncEventEntry;
+  syncEventEntry();
+  eventEntry.addEventListener('click', function () {
+    close();
+    if (window.openThanksEvent) window.openThanksEvent();
+  });
 
   document.getElementById('open-contact').addEventListener('click', open);
   document.getElementById('feedback-cancel').addEventListener('click', close);
@@ -19264,6 +19314,115 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
         sending = false;
         sendBtn.disabled = false;
         sendBtn.textContent = '보내기';
+      });
+  });
+})();
+
+// ── 감사 이벤트 응모 모달 (Worker /event → 텔레그램) ───────────────────────
+(function () {
+  var modal = document.getElementById('event-modal');
+  var nameEl = document.getElementById('event-name');
+  var phoneEl = document.getElementById('event-phone');
+  var messageEl = document.getElementById('event-message');
+  var countEl = document.getElementById('event-count');
+  var agreeEl = document.getElementById('event-agree');
+  var websiteEl = document.getElementById('event-website');
+  var errorEl = document.getElementById('event-error');
+  var sendBtn = document.getElementById('event-send');
+  var sending = false;
+
+  function setError(msg) { errorEl.textContent = msg || ''; }
+
+  function open() {
+    if (!isThanksEventOpen()) { showToast('이벤트 응모 기간이 끝났어요.'); return; }
+    if (hasEnteredThanksEvent()) { showToast('이미 응모하셨어요. 12월 25일에 발송해 드릴게요.'); return; }
+    setError('');
+    modal.classList.remove('hidden');
+  }
+  function close() { modal.classList.add('hidden'); }
+
+  window.openThanksEvent = open;
+  window._eventIsOpen = function () { return !modal.classList.contains('hidden'); };
+  window._eventClose = close;
+
+  function markEntered() {
+    try { localStorage.setItem('eventEntered:' + THANKS_EVENT.id, '1'); } catch (e) {}
+    if (window._syncFeedbackEventEntry) window._syncFeedbackEventEntry();
+    document.querySelectorAll('.pn-event-btn').forEach(function (b) { b.disabled = true; b.textContent = '응모 완료'; });
+  }
+
+  // 숫자만 남겨 010-1234-5678 꼴로 맞춘다
+  phoneEl.addEventListener('input', function () {
+    var d = phoneEl.value.replace(/[^0-9]/g, '').slice(0, 11);
+    phoneEl.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + '-' + d.slice(3)
+      : d.length < 11 ? d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6)
+      : d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+    setError('');
+  });
+  nameEl.addEventListener('input', function () { setError(''); });
+  agreeEl.addEventListener('change', function () { setError(''); });
+  messageEl.addEventListener('input', function () {
+    countEl.textContent = messageEl.value.length + ' / 300';
+    setError('');
+  });
+
+  document.getElementById('event-cancel').addEventListener('click', close);
+  modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+
+  sendBtn.addEventListener('click', function () {
+    if (sending) return;
+    var name = nameEl.value.trim();
+    var phone = phoneEl.value.replace(/[^0-9]/g, '');
+    var message = messageEl.value.trim();
+    if (!name) { setError('이름을 적어주세요.'); nameEl.focus(); return; }
+    if (!/^01[016789]\d{7,8}$/.test(phone)) { setError('휴대폰 번호를 확인해 주세요.'); phoneEl.focus(); return; }
+    if (!message) { setError('짧게라도 소감을 적어주세요.'); messageEl.focus(); return; }
+    if (!agreeEl.checked) { setError('개인정보 수집·이용에 동의해야 응모할 수 있어요.'); return; }
+    if (!isThanksEventOpen()) { setError('이벤트 응모 기간이 끝났어요.'); return; }
+
+    var fd = new FormData();
+    fd.append('eventId', THANKS_EVENT.id);
+    fd.append('name', name);
+    fd.append('phone', phone);
+    fd.append('message', message);
+    fd.append('agree', '1');
+    fd.append('website', websiteEl.value);
+    fd.append('deviceId', window._getFeedbackDeviceId ? window._getFeedbackDeviceId() : 'unknown');
+
+    sending = true;
+    sendBtn.disabled = true;
+    sendBtn.textContent = '보내는 중...';
+    setError('');
+    fetch(BUILDING_API + '/event', { method: 'POST', body: fd })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (res.ok && data.ok) {
+            markEntered();
+            nameEl.value = ''; phoneEl.value = ''; messageEl.value = ''; agreeEl.checked = false;
+            countEl.textContent = '0 / 300';
+            close();
+            showToast('응모가 완료됐어요. 고맙습니다!');
+          } else if (data.error === 'dup') {
+            markEntered();
+            setError('이미 응모하셨어요. 12월 25일에 발송해 드릴게요.');
+          } else if (data.error === 'closed') {
+            setError('이벤트 응모 기간이 끝났어요.');
+          } else if (res.status === 429 || data.error === 'limit') {
+            setError('지금은 응모를 받을 수 없어요. 잠시 후 다시 시도해 주세요.');
+          } else if (data.error === 'invalid') {
+            setError('입력한 내용을 다시 확인해 주세요.');
+          } else {
+            setError('전송에 실패했어요. 잠시 후 다시 시도해 주세요.');
+          }
+        });
+      })
+      .catch(function () {
+        setError('전송에 실패했어요. 인터넷 연결을 확인해 주세요.');
+      })
+      .then(function () {
+        sending = false;
+        sendBtn.disabled = false;
+        sendBtn.textContent = '응모하기';
       });
   });
 })();
@@ -19407,19 +19566,53 @@ applyDevMode();
 
 // ── 패치노트 모달 ────────────────────────────────────────────────────────
 (function () {
-  var typeLabel = { new: '추가기능', fix: '버그수정', improve: '개선사항', notice: '공지사항' };
-  var typeClass = { new: 'pn-tag-new', fix: 'pn-tag-fix', improve: 'pn-tag-improve', notice: 'pn-tag-notice' };
+  function ofType(t) {
+    return PATCH_NOTES.items.filter(function (item) { return item.type === t; });
+  }
 
-  var itemsHtml = PATCH_NOTES.items.map(function (item) {
-    var t = item.type;
-    return '<li class="pn-item"><span class="pn-tag ' + (typeClass[t] || '') + '">' + (typeLabel[t] || t) + '</span><span class="pn-text">' + item.text + '</span></li>';
+  var bodyHtml = '';
+
+  ofType('notice').forEach(function (item) {
+    bodyHtml += '<p class="pn-notice">' + item.text + '</p>';
+  });
+
+  if (isThanksEventOpen()) {
+    ofType('event').forEach(function (item) {
+      var entered = hasEnteredThanksEvent();
+      bodyHtml += '<div class="pn-event">' +
+        '<span class="ev-kicker">감사 이벤트 · ' + THANKS_EVENT.deadlineLabel + '</span>' +
+        '<p class="pn-event-text">' + item.text + '</p>' +
+        '<a class="pn-event-link" href="' + THANKS_EVENT.articleUrl + '" target="_blank" rel="noopener">관련 기사 보기</a>' +
+        '<button class="pn-event-btn" type="button"' + (entered ? ' disabled' : '') + '>' +
+        (entered ? '응모 완료' : '이벤트 참여하기') + '</button>' +
+        '</div>';
+    });
+  }
+
+  ofType('new').forEach(function (item) {
+    var icon = item.icon
+      ? '<div class="pn-feature-icon"><svg class="ic a-' + (item.accent || 'red') + '" aria-hidden="true"><use href="#' + item.icon + '"/></svg></div>'
+      : '';
+    bodyHtml += '<div class="pn-feature">' + icon +
+      '<div><div class="pn-feature-kicker">새 기능</div>' +
+      '<div class="pn-feature-title">' + item.text + '</div>' +
+      (item.desc ? '<div class="pn-feature-desc">' + item.desc + '</div>' : '') +
+      '</div></div>';
+  });
+
+  var sections = [['improve', '바뀐 점'], ['fix', '고친 점']];
+  var changesHtml = sections.map(function (sec) {
+    var list = ofType(sec[0]);
+    if (!list.length) return '';
+    return '<div class="pn-sec-title">' + sec[1] + '</div><ul class="pn-list">' +
+      list.map(function (item) { return '<li>' + item.text + '</li>'; }).join('') + '</ul>';
   }).join('');
+  if (changesHtml) bodyHtml += '<div class="pn-changes">' + changesHtml + '</div>';
 
   var today = todayString();
   var modal = document.getElementById('patch-notes-modal');
-  document.getElementById('pn-version').textContent = PATCH_NOTES.version;
-  document.getElementById('pn-date').textContent = PATCH_NOTES.date;
-  document.getElementById('pn-list').innerHTML = itemsHtml;
+  document.getElementById('pn-meta').textContent = PATCH_NOTES.version + ' · ' + String(PATCH_NOTES.date).replace(/-/g, '.');
+  document.getElementById('pn-body').innerHTML = bodyHtml;
 
   var pnSelfClosing = false;
 
@@ -19446,6 +19639,17 @@ applyDevMode();
   };
 
   document.getElementById('pn-close-btn').addEventListener('click', closePn);
+
+  // 이벤트 참여하기: 업데이트 창 안의 클릭은 뒤로가기 연료를 안 쌓으므로,
+  // 응모 화면을 열기 전에 연료 1칸을 직접 쌓아 뒤로가기가 앱 종료로 새지 않게 한다.
+  var pnEventBtn = modal.querySelector('.pn-event-btn');
+  if (pnEventBtn) {
+    pnEventBtn.addEventListener('click', function () {
+      closePn();
+      if (window._appAddFuel) window._appAddFuel();
+      if (window.openThanksEvent) window.openThanksEvent();
+    });
+  }
 
   document.getElementById('pn-hide-today-btn').addEventListener('click', function () {
     localStorage.setItem('lastPatchSeen', today);
