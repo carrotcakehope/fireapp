@@ -5813,6 +5813,8 @@ html:has(.reminder-modal-overlay:not(.hidden), .pn-overlay:not(.hidden), .fac-mo
    LIGHT THEME
    ?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═ */
 /* 건축물대장 조회 */
+.br-why { margin: 6px 0; padding-left: 18px; }
+.br-why li + li { margin-top: 2px; }
 .br-search-wrap { position: relative; z-index: 5; }
 .br-search { display: flex; gap: 8px; }
 /* 입력 중 주소 후보 드롭다운 */

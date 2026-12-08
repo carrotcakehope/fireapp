@@ -45,7 +45,7 @@ function trackMenuClick(menuName) {
 // ── 패치노트 설정 (여기만 수정하면 됩니다) ──────────────────────────────
 const PATCH_NOTES = {
   version: "v1.1.3",
-  date: "2026-12-06",
+  date: "2026-12-08",
   // type: notice(맨 위 문장) / event(감사 이벤트 카드, 마감 후 자동으로 빠짐) / new(아이콘 카드) / improve(바뀐 점) / fix(고친 점)
   // new 항목은 desc(한 줄 설명), icon(index.html의 <symbol> id), accent(red/green/blue/amber),
   // open(누르면 실행할 메인 메뉴 버튼 id)을 선택으로 적는다.
@@ -1251,23 +1251,30 @@ let ilguSpawnTimer = null;
 let ilguPhysicsFrame = null;
 let ilguPapers = [];
 
-function showIlguLoading(callback) {
+const ILGU_LOADING_CAPTION = "일구가 열심히 자료를 정리하고 있어요";
+
+// opts 없이 부르면 탐색기용: 정해진 3~6초 연출 후 callback.
+// opts.waitFor(Promise)를 주면 끝날 때까지 기다리는 용도: 90% 근처까지 천천히 오르다 도착하면 100%로 채우고 닫는다.
+//   opts.steps(단계 문구), opts.slowCaption(opts.slowAfter ms가 지나면 아래 작은 글씨를 바꿈)
+function showIlguLoading(callback, opts = {}) {
   const overlay = document.getElementById("ilgu-loading-overlay");
   const statusEl = document.getElementById("ilgu-loading-status");
   const percentEl = document.getElementById("ilgu-loading-percent");
   const barEl = document.getElementById("ilgu-loading-bar");
+  const captionEl = overlay.querySelector(".ilgu-loading-caption");
   const spriteEl = document.getElementById("v2-sprite");
   const stageBack = document.getElementById("v2-stage-back");
   const stageFront = document.getElementById("v2-stage-front");
   const wrap = document.getElementById("v2-loader-wrap");
 
-  const loadingSteps = [
+  const loadingSteps = opts.steps || [
     { limit: 25, text: "서류를 찾는 중" },
     { limit: 55, text: "자료를 검토하는 중" },
     { limit: 82, text: "결과를 정리하는 중" },
     { limit: 99, text: "마무리 확인 중" },
     { limit: 100, text: "완료" },
   ];
+  if (captionEl) captionEl.textContent = ILGU_LOADING_CAPTION;
 
   if (ilguLoadingFrame) cancelAnimationFrame(ilguLoadingFrame);
   if (ilguPhysicsFrame) cancelAnimationFrame(ilguPhysicsFrame);
@@ -1380,19 +1387,39 @@ function showIlguLoading(callback) {
   startSpawning();
   paint(1);
 
+  const waiting = !!opts.waitFor;
   const duration = 3000 + Math.random() * 3000;
   const start = performance.now();
   let lastPercent = 1;
+  let arrivedAt = 0;
+  let arrivedFrom = 0;
+  let slowShown = false;
+  if (waiting) {
+    const arrive = () => { arrivedAt = performance.now(); arrivedFrom = lastPercent; };
+    Promise.resolve(opts.waitFor).then(arrive, arrive);
+  }
+
+  // 0~1 진행값: 탐색기는 정해진 시간, 기다리기는 도착 전엔 90%에 다가가고 도착하면 0.35초 만에 100%
+  function progress(now, elapsed) {
+    if (!waiting) return Math.min(elapsed / duration, 1);
+    if (!arrivedAt) return 0.9 * (1 - Math.exp(-elapsed / 2500));
+    const t = Math.min((now - arrivedAt) / 350, 1);
+    return t >= 1 ? 1 : (arrivedFrom + (100 - arrivedFrom) * t) / 100;
+  }
 
   function tick(now) {
     const elapsed = now - start;
-    const raw = Math.min(elapsed / duration, 1);
-    const eased = 1 - Math.pow(1 - raw, 2.35);
+    const raw = progress(now, elapsed);
+    const eased = waiting ? raw : 1 - Math.pow(1 - raw, 2.35);
     const maxBeforeDone = raw < 1 ? 99 : 100;
-    const jitter = raw < 0.92 ? Math.sin(elapsed / 120) * 1.4 : 0;
+    const jitter = !waiting && raw < 0.92 ? Math.sin(elapsed / 120) * 1.4 : 0;
     const percent = Math.max(lastPercent, Math.min(maxBeforeDone, Math.floor(eased * 100 + jitter)));
     lastPercent = percent;
     paint(percent);
+    if (waiting && !slowShown && !arrivedAt && opts.slowCaption && elapsed > (opts.slowAfter || 4000)) {
+      slowShown = true;
+      if (captionEl) captionEl.textContent = opts.slowCaption;
+    }
     if (raw < 1) { ilguLoadingFrame = requestAnimationFrame(tick); return; }
     stopSpawning();
     clearTimeout(ilguSpriteTimer);
@@ -5408,6 +5435,15 @@ async function buildingSearch(query) {
   renderBuilding();
 }
 
+// 일구 로딩 화면 단계 문구 (대장 종류 이름 대신 "건물 정보": 세움터의 '표제부'와 뜻이 달라 헷갈림)
+const BUILDING_LOADING_STEPS = [
+  { limit: 30, text: "건축물대장을 찾는 중" },
+  { limit: 60, text: "건물 정보를 확인하는 중" },
+  { limit: 85, text: "층별 개요를 정리하는 중" },
+  { limit: 99, text: "마무리 확인 중" },
+  { limit: 100, text: "완료" },
+];
+
 async function buildingPick(item) {
   buildingState.picked = item;
   buildingState.result = null;
@@ -5416,14 +5452,27 @@ async function buildingPick(item) {
   buildingState.loading = true;
   buildingState.error = "";
   renderBuilding();
+  const params = new URLSearchParams({ admCd: item.admCd, bun: item.bun, ji: item.ji, mtYn: item.mtYn });
+  const req = buildingFetch("/building?" + params);
+  // 0.7초 안에 오면 로딩 화면 없이 바로, 늦어지면 일구 로딩 화면을 띄우고 도착할 때까지 기다린다
+  let overlayClosed = null;
+  const overlayTimer = setTimeout(() => {
+    overlayClosed = new Promise((resolve) => showIlguLoading(resolve, {
+      waitFor: req.catch(() => {}),
+      steps: BUILDING_LOADING_STEPS,
+      slowCaption: "정부 서버가 느려 조금 더 걸리고 있어요",
+      slowAfter: 4000,
+    }));
+  }, 700);
   try {
-    const p = new URLSearchParams({ admCd: item.admCd, bun: item.bun, ji: item.ji, mtYn: item.mtYn });
-    buildingState.result = await buildingFetch("/building?" + p);
+    buildingState.result = await req;
     const t = buildingState.result.title;
     if (t) saveBuildingRecent(item, [String(t.bldNm || "").trim(), String(t.dongNm || "").trim()].filter(Boolean).join(" "));
   } catch (e) {
     buildingState.error = "건축물대장 조회에 실패했습니다. " + e.message;
   }
+  clearTimeout(overlayTimer);
+  if (overlayClosed) await overlayClosed;
   buildingState.loading = false;
   renderBuilding();
   document.getElementById("building-content").scrollTop = 0;
@@ -5478,7 +5527,7 @@ const BUILDING_INTRO_HTML = `<div class="br-intro">
       <li><b>세대</b><span>세대수, 가구수, 호수</span></li>
       <li><b>층별</b><span>층마다 용도와 면적</span></li>
     </ul>
-    <p class="br-intro-note">국토교통부 공개 데이터로, 참고용입니다. 변동사항과 소유자는 나오지 않으니 세움터에서 확인하세요.<br>건물명으로 조회되지 않으면 도로명이나 지번으로 검색하세요. 실제 건물이 있는데도 조회되지 않으면 주소가 정확하지 않거나 공개 데이터에 대장 정보가 없는 경우입니다.</p>
+    <p class="br-intro-note">국토교통부 공개 데이터로, 참고용입니다. 변동사항과 소유자는 나오지 않으니 세움터에서 확인하세요.<br>건물명으로 조회되지 않으면 도로명이나 지번으로 검색하세요. 실제 건물이 있는데도 조회되지 않으면 주소가 정확하지 않거나 공개 데이터에 대장 정보가 없는 경우입니다.<br>국토교통부 공개 데이터는 세움터 원본을 일정 기간마다 옮겨온 것이라, 최근에 새로 생기거나 바뀐 대장은 아직 반영되지 않았을 수 있습니다.</p>
   </div>`;
 
 // 층별개요는 순서가 섞여 오고 한 층이 여러 줄로 올 수 있다 → 층별로 묶고 위층부터 정렬
@@ -5742,7 +5791,7 @@ function renderBuilding() {
     const t = s.result && s.result.title;
     let html = form + `<div class="br-gap"></div>` + notice;
     // 세움터엔 있는데 공개 API(건축HUB)에 안 올라온 대장이 있다 (예: 대구 동구 신천동 427-12)
-    if (s.result && !t) html += `<div class="info-box amber">이 주소의 건축물대장 정보를 불러오지 못했습니다. 건물을 새로 짓는 중이거나 사용승인 전이라 아직 건축물대장이 없으면 이렇게 나올 수 있습니다. 자세한 내용은 세움터에서 직접 확인해주세요.</div>
+    if (s.result && !t) html += `<div class="info-box amber">이 주소의 건축물대장 정보를 불러오지 못했습니다. 다음과 같은 경우 이렇게 나올 수 있습니다.<ul class="br-why"><li>최근에 새로 생긴 대장: 세움터에는 있어도 공개 데이터에는 늦게 올라옵니다.</li><li>건물을 짓는 중이거나 사용승인 전이라 아직 대장이 없는 경우</li></ul>세움터 바로가기로 원본을 확인해주세요.</div>
       <div class="br-actions"><button class="br-btn out wide" type="button" data-bld-eais>세움터 바로가기 <svg class="br-ext" aria-hidden="true"><use href="#i-link-sm"/></svg></button></div>`;
     if (t) {
       html += renderBuildingCard(t);
@@ -5891,7 +5940,7 @@ const yearState = {
     yEraChoice: "after2004",
     yOccupancyType: "neighborhood",
     yAutoCalcAreas: "yes",
-    yPermitdate: "2026-12-06",
+    yPermitdate: "2026-12-08",
     yTotalArea: "1500",
     yAboveGroundFloors: "4",
     yBasementFloors: "0",
@@ -19828,7 +19877,7 @@ function goToRgGuideSection(tab, sectionId) {
       },
     },
     {
-      icon: "i-plan:blue", title: "건축물대장 조회", desc: "주소로 표제부·층별개요 조회",
+      icon: "i-plan:blue", title: "건축물대장 조회", desc: "주소로 건축물대장·층별개요 조회",
       keywords: ["건축물대장", "대장", "표제부", "세움터", "연면적", "사용승인", "주소", "층별"],
       action: () => document.getElementById("open-building-register").click(),
     },
@@ -20144,7 +20193,7 @@ function goToRgGuideSection(tab, sectionId) {
     "open-report-guide": { title: "\uc790\uccb4\uc810\uac80 \uac00\uc774\ub4dc", body: "\uc790\uccb4\uc810\uac80 \ubcf4\uace0\uc11c\ub97c \uc5b4\ub5bb\uac8c \uc77d\uace0 \uc791\uc131\ud560\uc9c0 \ud55c \ubc88\uc5d0 \ubcf4\ub294 \uc548\ub0b4\uc5d0\uc694." },
     "open-facilities": { title: "\uc18c\ubc29\uc2dc\uc124 \uc0ac\uc804", body: "\uc18c\ubc29\uc2dc\uc124\uc758 \uc885\ub958, \uad6c\uc131, \uc124\uce58 \uae30\uc900\uc744 \uae30\ub2a5\ubcc4\ub85c \ud655\uc778\ud558\ub294 \uc790\ub8cc\uc2e4\uc774\uc5d0\uc694." },
     "open-occupancy-calculator": { title: "\uc720\ud2f8\ub9ac\ud2f0 \uacf5\uad6c\ud568", body: "\uc218\uc6a9\uc778\uc6d0\uacfc \uc18c\ubc29\uc548\uc804\uad00\ub9ac\ubcf4\uc870\uc790 \ud544\uc694 \uc778\uc6d0\ucc98\ub7fc \uc791\uc740 \uacc4\uc0b0\uc744 \ubaa8\uc544\ub454 \uacf3\uc774\uc5d0\uc694." },
-    "open-building-register": { title: "건축물대장 조회", body: "주소만 넣으면 세움터 로그인 없이 연면적, 용도, 층수, 사용승인일 같은 표제부 내용을 바로 보여줘요." },
+    "open-building-register": { title: "건축물대장 조회", body: "주소만 넣으면 세움터 로그인 없이 연면적, 용도, 층수, 사용승인일 같은 건축물대장의 주요 내용을 바로 보여줘요." },
     "open-install-guide": { title: "\ubc14\ub85c\uac00\uae30 \ucd94\uac00", body: "\uc790\uc8fc \uc4f0\ub294 \uae30\uae30\uc5d0 \uc571\ucc98\ub7fc \uc5f4 \uc218 \uc788\uac8c \ud648 \ud654\uba74\uc774\ub098 \ubc14\ud0d5\ud654\uba74\uc5d0 \ucd94\uac00\ud558\ub294 \uc548\ub0b4\uc5d0\uc694." },
     "open-guide": { title: "\uc0ac\uc6a9 \uc548\ub0b4", body: "\uc0ac\uc774\ud2b8\uc758 \uae30\ubcf8 \uc0ac\uc6a9\ubc95\uacfc \uc8fc\uc694 \uae30\ub2a5\uc744 \uc9e7\uac8c \ud655\uc778\ud560 \uc218 \uc788\uc5b4\uc694." },
     "open-contact": { title: "\uc758\uacac \ubcf4\ub0b4\uae30", body: "\ubc84\uadf8, \ubd88\ud3b8\ud55c \uc810, \ubc14\ub77c\ub294 \uc810\uc744 \uc0ac\uc9c4\uacfc \ud568\uaed8 \uac1c\ubc1c\uc790\uc5d0\uac8c \ubc14\ub85c \ubcf4\ub0b4\ub294 \uc785\uad6c\uc5d0\uc694." },
