@@ -4,3 +4,8 @@ node_modules/
 supply-fireapp/
 
 .wrangler/
+
+# 비밀값 파일 (웹배포가 폴더 전체를 올리므로 실수로 섞이지 않게)
+.env
+.env.*
+.dev.vars

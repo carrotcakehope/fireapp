@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko" data-theme="autumn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../">
+<title>접속자 표시 견본</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { max-width: 1100px; padding: 16px; min-height: auto; }
+  .mk-top { margin: 4px 0 18px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .mk-top h1 { font-size: 20px; margin: 0 0 6px; }
+  .mk-top p { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.7; word-break: keep-all; }
+  .mk-theme button { border: 1px solid var(--border2); background: var(--surface); color: var(--text); border-radius: 8px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+  .mk-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; align-items: start; }
+  .mk-label { font-family: var(--mono); font-size: 11px; letter-spacing: 1px; color: var(--text-dim); margin-bottom: 8px; }
+  .mk-phone { border: 1px solid var(--border2); border-radius: 18px; overflow: hidden; background: var(--bg); }
+  .mk-phone .home-header { padding: 22px 20px 20px; }
+  .mk-memo { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--border2); border-radius: 10px; color: var(--text-muted); font-size: 12px; line-height: 1.7; word-break: keep-all; }
+
+  /* 지금 */
+  .now .home-meta-ga { display: table; margin: 5px 0 0; }
+
+  /* A. 글자만 */
+  .a-line { margin-top: 7px; font-size: 11px; color: var(--text-muted); }
+  .a-line i { display: inline-block; width: 6px; height: 6px; margin: 0 7px 1px 2px; border-radius: 50%; vertical-align: middle; background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 18%, transparent); }
+  .a-line b { color: var(--text); font-weight: 700; }
+
+  /* B. 숫자 강조 */
+  .b-stat { align-self: flex-start; width: max-content; display: flex; align-items: baseline; gap: 6px; margin-top: 10px; padding: 6px 12px 6px 10px; border-radius: 10px; background: var(--surface); box-shadow: var(--shadow-sm); }
+  .b-stat small { font-size: 10px; color: var(--text-dim); letter-spacing: 0.4px; }
+  .b-stat strong { font-family: var(--mono); font-size: 18px; line-height: 1; color: var(--red-soft); }
+  .b-stat span { font-size: 11px; color: var(--text-muted); }
+
+  /* C. 버전 줄에 합치기 */
+  .c-sep { margin: 0 6px; opacity: .5; }
+  .c-num { color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<div class="mk-top">
+  <div>
+    <h1>개발자 모드 접속자 표시 · 견본</h1>
+    <p>메인 화면 맨 위, 버전 줄 근처에 개발자 모드에서만 보이는 "어제 활성 사용자" 표시입니다. 숫자는 예시(8명)입니다.</p>
+  </div>
+  <div class="mk-theme">
+    <button type="button" onclick="document.documentElement.dataset.theme='autumn'">가을</button>
+    <button type="button" onclick="document.documentElement.dataset.theme='official'">낮</button>
+    <button type="button" onclick="document.documentElement.dataset.theme='dark'">밤</button>
+    <button type="button" onclick="document.documentElement.dataset.theme='winter'">겨울</button>
+  </div>
+</div>
+
+<div class="mk-cols">
+  <div>
+    <div class="mk-label">지금</div>
+    <div class="mk-phone now"><div class="home-header"><div class="home-header-left">
+      <div class="home-badge">FIRE SAFETY ASSISTANT</div>
+      <h1 class="home-title">예방업무 <span>어시스턴트</span></h1>
+      <div class="home-meta">v1.1.3 / 최종 수정 2026-12-08 <span class="home-meta-dev">DEV MODE</span> <span class="home-meta-dev home-meta-ga">어제 활성 사용자 8명</span></div>
+    </div></div></div>
+  </div>
+
+  <div>
+    <div class="mk-label">A. 글자만 한 줄</div>
+    <div class="mk-phone"><div class="home-header"><div class="home-header-left">
+      <div class="home-badge">FIRE SAFETY ASSISTANT</div>
+      <h1 class="home-title">예방업무 <span>어시스턴트</span></h1>
+      <div class="home-meta">v1.1.3 / 최종 수정 2026-12-08 <span class="home-meta-dev">DEV MODE</span></div>
+      <div class="a-line"><i></i>어제 <b>8명</b>이 사용했어요</div>
+    </div></div></div>
+    <div class="mk-memo">상자 없이 작은 초록 점과 글자만. 가장 조용하고 깔끔해요.</div>
+  </div>
+
+  <div>
+    <div class="mk-label">B. 숫자 강조 카드</div>
+    <div class="mk-phone"><div class="home-header"><div class="home-header-left">
+      <div class="home-badge">FIRE SAFETY ASSISTANT</div>
+      <h1 class="home-title">예방업무 <span>어시스턴트</span></h1>
+      <div class="home-meta">v1.1.3 / 최종 수정 2026-12-08 <span class="home-meta-dev">DEV MODE</span></div>
+      <div class="b-stat"><small>어제</small><strong>8</strong><span>명 사용</span></div>
+    </div></div></div>
+    <div class="mk-memo">작은 카드에 숫자를 크게. 한눈에 숫자가 들어와요.</div>
+  </div>
+
+  <div>
+    <div class="mk-label">C. 버전 줄에 합치기</div>
+    <div class="mk-phone"><div class="home-header"><div class="home-header-left">
+      <div class="home-badge">FIRE SAFETY ASSISTANT</div>
+      <h1 class="home-title">예방업무 <span>어시스턴트</span></h1>
+      <div class="home-meta">v1.1.3 / 최종 수정 2026-12-08<span class="c-sep">·</span><span class="c-num">어제 8명</span> <span class="home-meta-dev">DEV MODE</span></div>
+    </div></div></div>
+    <div class="mk-memo">따로 줄을 안 쓰고 버전 줄 글자 하나처럼. 가장 눈에 안 띄어요.</div>
+  </div>
+</div>
+
+</body>
+</html>

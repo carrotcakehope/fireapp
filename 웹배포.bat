@@ -10,6 +10,24 @@ echo  Web Deploy Start
 echo ================================
 echo.
 
+:: 다른 컴퓨터에서 올린 최신 작업이 GitHub에 있는데 이 컴퓨터가 안 받은 상태면 중단.
+:: (안 받고 배포하면 이 컴퓨터의 옛 파일이 최신 작업을 덮어쓴다. 2026-12-08 날씨 기능이 이렇게 사라졌었음)
+:: GitHub Action이 자동으로 고치는 docs/holidays.json 은 예외.
+echo [0/4] Checking GitHub for newer work...
+git fetch origin > nul 2>&1
+set REMOTE_NEW=0
+for /f %%C in ('git diff --name-only HEAD...origin/main -- . ":(exclude)docs/holidays.json" 2^>nul ^| find /c /v ""') do set REMOTE_NEW=%%C
+if not "%REMOTE_NEW%"=="0" (
+    echo.
+    echo [STOP] GitHub에 이 컴퓨터에 없는 최신 작업이 있습니다 ^(%REMOTE_NEW%개 파일^).
+    echo        github다운로드.bat 을 먼저 실행한 뒤 다시 웹배포 해주세요.
+    git diff --name-only HEAD...origin/main -- . ":(exclude)docs/holidays.json"
+    pause
+    exit /b 1
+)
+echo       OK
+echo.
+
 :: Syntax check before deploying (broken JS makes the whole site dead)
 echo [0/4] Checking JS syntax...
 where node > nul 2>&1
@@ -136,24 +154,36 @@ git fetch origin
 git reset --soft origin/main
 
 :: docs/holidays.json 은 GitHub Action(fetch-holidays.yml)이 원격에서 자동 갱신한다.
-:: reset --soft 는 인덱스를 그대로 두므로, 아래 git add docs/ 가 로컬의 낡은 복사본을
+:: reset --soft 는 인덱스를 그대로 두므로, 아래 git add 가 로컬의 낡은 복사본을
 :: 스테이징해 원격의 최신 공휴일을 되돌려버린다(실제로 발생했었음).
 :: 그래서 add 전에 원격 최신본을 작업트리로 먼저 가져온다.
 git checkout origin/main -- docs/holidays.json
 
-git add docs/
-git add www/
-if exist loading git add loading/
-if exist documents git add documents/
-git add sw.js
-if exist video git add video/
-git add capacitor.config.json
-git add index.html styles.css app.js manifest.json
-if exist facilities.js     git add facilities.js
-if exist facilities-data.js git add facilities-data.js
-if exist facilities-data-v2.js git add facilities-data-v2.js
-if exist layout-learn.js   git add layout-learn.js
-if exist tests git add tests/
+:: 폴더 전체를 올린다 (목업·메모 포함). 빼고 싶은 건 .gitignore 에 적을 것.
+git add -A
+
+:: 중간 서버(worker: 날씨·건축물대장·의견보내기)도 같이 올린다.
+:: 코드가 GitHub과 달라졌을 때만 Cloudflare에 배포하고, 배포가 실패하면 GitHub에도 안 올린다.
+if exist worker\src (
+    git add worker/src worker/wrangler.toml
+    git diff --cached --quiet origin/main -- worker
+    if errorlevel 1 (
+        echo  Middle server code changed - deploying to Cloudflare...
+        pushd worker
+        call npx wrangler deploy
+        if errorlevel 1 (
+            popd
+            echo.
+            echo [ERROR] Middle server deploy failed - nothing was pushed to GitHub
+            pause
+            exit /b 1
+        )
+        popd
+    ) else (
+        echo  Middle server unchanged - skip Cloudflare deploy
+    )
+)
+
 git commit -m "update: web deploy" --allow-empty
 git push origin main
 if %errorlevel% neq 0 (

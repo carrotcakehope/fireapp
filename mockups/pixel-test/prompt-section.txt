@@ -1,0 +1,8 @@
+Pixel art of a cross-section (cutaway) side view of a small two-level building, like a dollhouse with the front wall removed. Flat orthographic front view, no perspective.
+
+Upper level (ground floor): on the left a large office with desks, office chairs and computer monitors; in the middle a narrow corridor; on the right a stairwell with zigzag stairs going up.
+Lower level (basement): on the left a parking garage with two parked cars; in the middle a small control room with a desk and a tall grey control cabinet against the back wall; on the right the same stairwell continuing down.
+
+Thick concrete floor slabs between the levels are clearly visible. Interior walls between rooms have open doorways. Above the building: ground line, a little grass and a pale sky. Ceilings are plain and empty so small devices can be added later.
+
+Style: clean retro 16-bit pixel art, crisp square pixels, no anti-aliasing, no blur, limited calm palette (warm grey concrete, beige walls, muted blue accents). No text, no letters, no labels, no people.
