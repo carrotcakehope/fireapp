@@ -103,7 +103,7 @@ export async function handleFeedback(request, env) {
   return [{ ok: true }, 200];
 }
 
-async function tg(env, method, body) {
+export async function tg(env, method, body) {
   const isForm = body instanceof FormData;
   const res = await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/${method}`, {
     method: "POST",
@@ -115,15 +115,15 @@ async function tg(env, method, body) {
   return data;
 }
 
-async function shortHash(s) {
+export async function shortHash(s) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(buf)].slice(0, 4).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function clip(v) {
+export function clip(v) {
   return String(v ?? "-").slice(0, 120);
 }
 
-function esc(s) {
+export function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }

@@ -64,6 +64,12 @@ echo [1/4] Updating deploy date...
 powershell -NoProfile -Command "$q=[char]34; $d=Get-Date -Format 'yyyy-MM-dd'; $f=Join-Path (Get-Location).Path 'app.js'; $enc=New-Object System.Text.UTF8Encoding($false); $c=[System.IO.File]::ReadAllText($f,[System.Text.Encoding]::UTF8); $c=$c -replace ('date:\s*'+$q+'\d{4}-\d{2}-\d{2}'+$q), ('date: '+$q+$d+$q); [System.IO.File]::WriteAllText($f,$c,$enc); Write-Host (' app.js date -> ' + $d)"
 echo       Done
 
+:: 폰 앱 네비게이션 바 색 = manifest theme_color (설치 시 고정, 실행 중엔 못 바꿈).
+:: 그래서 배포 때마다 그 계절 테마 배경색으로 맞춘다. 색은 styles.css 계절 테마(blossom/summer-night/autumn/winter) 배경과 같아야 함.
+echo [1/4] Setting seasonal app bar color...
+powershell -NoProfile -Command "$m=(Get-Date).Month; if($m -ge 3 -and $m -le 5){$c='#fbe8ef'}elseif($m -ge 6 -and $m -le 8){$c='#070d1a'}elseif($m -ge 9 -and $m -le 11){$c='#faf4e8'}else{$c='#eef3f8'}; $q=[char]34; $enc=New-Object System.Text.UTF8Encoding($false); $f=Join-Path (Get-Location).Path 'manifest.json'; $t=[System.IO.File]::ReadAllText($f,[System.Text.Encoding]::UTF8); $t=$t -replace ($q+'theme_color'+$q+':\s*'+$q+'#[0-9a-fA-F]{6}'+$q), ($q+'theme_color'+$q+': '+$q+$c+$q); [System.IO.File]::WriteAllText($f,$t,$enc); $f=Join-Path (Get-Location).Path 'index.html'; $t=[System.IO.File]::ReadAllText($f,[System.Text.Encoding]::UTF8); $t=$t -replace ('name='+$q+'theme-color'+$q+' content='+$q+'#[0-9a-fA-F]{6}'+$q), ('name='+$q+'theme-color'+$q+' content='+$q+$c+$q); [System.IO.File]::WriteAllText($f,$t,$enc); Write-Host (' theme color -> ' + $c)"
+echo       Done
+
 :: Copy source files to docs/ and www/
 echo [2/4] Copying files to docs/ and www/...
 if not exist docs mkdir docs
