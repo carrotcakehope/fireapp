@@ -19550,6 +19550,8 @@ function renderHomeMeta() {
   meta.innerHTML =
     PATCH_NOTES.version + ' / 최종 수정 ' + PATCH_NOTES.date +
     (on ? ' <span class="home-meta-dev">DEV MODE</span>' : '');
+  var old = document.getElementById('home-ga-line');
+  if (old) old.remove();
   if (!on) return;
   if (!gaUsersReq) {
     gaUsersReq = fetch(BUILDING_API + '/ga-users')
@@ -19557,15 +19559,25 @@ function renderHomeMeta() {
       .catch(function () { return null; });
   }
   gaUsersReq.then(function (g) {
-    if (localStorage.getItem('devMode') !== 'true' || meta.querySelector('.home-meta-ga')) return;
-    var s = document.createElement('span');
-    s.className = 'home-meta-dev home-meta-ga';
-    s.textContent = g && typeof g.activeUsers === 'number'
-      ? '어제 활성 사용자 ' + g.activeUsers.toLocaleString('ko-KR') + '명'
-      : '어제 활성 사용자 불러오기 실패';
-    if (g && g.date) s.title = g.date + ' 기준 (구글 애널리틱스)';
-    meta.appendChild(document.createTextNode(' '));
-    meta.appendChild(s);
+    if (localStorage.getItem('devMode') !== 'true' || document.getElementById('home-ga-line')) return;
+    // 버전 줄 아래 한 줄: 초록 점 + "어제 N명이 사용했어요"
+    var line = document.createElement('div');
+    line.id = 'home-ga-line';
+    line.className = 'home-ga-line';
+    var dot = document.createElement('i');
+    line.appendChild(dot);
+    if (g && typeof g.activeUsers === 'number') {
+      var b = document.createElement('b');
+      b.textContent = g.activeUsers.toLocaleString('ko-KR') + '명';
+      line.appendChild(document.createTextNode('어제 '));
+      line.appendChild(b);
+      line.appendChild(document.createTextNode('이 사용했어요'));
+      if (g.date) line.title = g.date + ' 기준 (구글 애널리틱스)';
+    } else {
+      line.classList.add('is-fail');
+      line.appendChild(document.createTextNode('어제 사용자 수를 불러오지 못했어요'));
+    }
+    meta.insertAdjacentElement('afterend', line);
   });
 }
 renderHomeMeta();
