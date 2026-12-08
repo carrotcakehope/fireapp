@@ -5793,6 +5793,9 @@ function renderBuilding() {
     // 세움터엔 있는데 공개 API(건축HUB)에 안 올라온 대장이 있다 (예: 대구 동구 신천동 427-12)
     if (s.result && !t) html += `<div class="info-box amber">이 주소의 건축물대장 정보를 불러오지 못했습니다. 다음과 같은 경우 이렇게 나올 수 있습니다.<ul class="br-why"><li>최근에 새로 생긴 대장: 세움터에는 있어도 공개 데이터에는 늦게 올라옵니다.</li><li>건물을 짓는 중이거나 사용승인 전이라 아직 대장이 없는 경우</li></ul>세움터 바로가기로 원본을 확인해주세요.</div>
       <div class="br-actions"><button class="br-btn out wide" type="button" data-bld-eais>세움터 바로가기 <svg class="br-ext" aria-hidden="true"><use href="#i-link-sm"/></svg></button></div>`;
+    // 조회 자체가 실패했을 때도 세움터로 갈 길을 둔다 (서버 지연이든 신축이든 원본은 세움터에 있음)
+    if (s.error && !s.loading) html += `<div class="info-box blue">최근에 새로 생긴 건물이라면 세움터에는 있어도 여기서는 조회되지 않을 수 있습니다. 다시 시도해도 안 되면 세움터에서 확인해주세요.</div>
+      <div class="br-actions"><button class="br-btn out wide" type="button" data-bld-eais>세움터 바로가기 <svg class="br-ext" aria-hidden="true"><use href="#i-link-sm"/></svg></button></div>`;
     if (t) {
       html += renderBuildingCard(t);
       html += `<div class="br-actions">
