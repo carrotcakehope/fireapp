@@ -3,12 +3,14 @@
 // - GET /search?q=주소        → 도로명주소 검색 결과(후보 목록)
 // - GET /building?admCd=&bun=&ji=&mtYn=  → 표제부 첫 동 + 층별개요 (KV에 하루 저장)
 // - GET /weather    → 홈 화면 달서구 현재 날씨 (weather.js, KMA_KEY)
+// - GET /ga-users   → 개발자 모드용 어제 활성 사용자 수 (ga.js, GA_SA_KEY)
 // - POST /feedback  → 의견 보내기를 텔레그램으로 전달 (feedback.js)
 // - POST /event     → 이벤트 응모를 텔레그램으로 전달 (event.js)
 
 import { handleFeedback } from "./feedback.js";
 import { handleEvent } from "./event.js";
 import { handleWeather } from "./weather.js";
+import { handleGaUsers } from "./ga.js";
 
 const ALLOWED_ORIGINS = [
   "https://fire-assistant.github.io",
@@ -42,6 +44,7 @@ export default {
         return json(body, cors, status);
       }
       if (url.pathname === "/weather") return json(await handleWeather(env, ctx, fetchTextRetry), cors);
+      if (url.pathname === "/ga-users") return json(await handleGaUsers(env, ctx), cors);
       if (url.pathname === "/search") return json(await searchAddress(url.searchParams.get("q"), env), cors);
       if (url.pathname === "/building") return json(await getBuilding(url.searchParams, env, ctx), cors);
       // 원인 확인용: 허용된 대장 조회를 그대로 돌려준다 (ji 생략은 noJi=1)

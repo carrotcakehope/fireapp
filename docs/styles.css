@@ -344,6 +344,11 @@ input:focus-visible {
   letter-spacing: 0.6px;
   vertical-align: 1px;
 }
+/* 어제 활성 사용자: 버전 줄은 줄바꿈이 안 돼 폰에서 넘치므로 아래 줄에 따로 */
+.home-meta-ga {
+  display: table;
+  margin: 5px 0 0;
+}
 
 .menu-grid {
   display: flex;

@@ -19542,11 +19542,31 @@ document.getElementById('contact-confirm-ok').addEventListener('click', function
 })();
 
 // home-meta를 PATCH_NOTES와 동기화
+// 개발자 모드면 구글 애널리틱스 어제 활성 사용자 수도 붙인다 (Worker /ga-users, 페이지당 한 번만 불러옴)
+var gaUsersReq = null;
 function renderHomeMeta() {
   var on = localStorage.getItem('devMode') === 'true';
-  document.getElementById('home-meta').innerHTML =
+  var meta = document.getElementById('home-meta');
+  meta.innerHTML =
     PATCH_NOTES.version + ' / 최종 수정 ' + PATCH_NOTES.date +
     (on ? ' <span class="home-meta-dev">DEV MODE</span>' : '');
+  if (!on) return;
+  if (!gaUsersReq) {
+    gaUsersReq = fetch(BUILDING_API + '/ga-users')
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .catch(function () { return null; });
+  }
+  gaUsersReq.then(function (g) {
+    if (localStorage.getItem('devMode') !== 'true' || meta.querySelector('.home-meta-ga')) return;
+    var s = document.createElement('span');
+    s.className = 'home-meta-dev home-meta-ga';
+    s.textContent = g && typeof g.activeUsers === 'number'
+      ? '어제 활성 사용자 ' + g.activeUsers.toLocaleString('ko-KR') + '명'
+      : '어제 활성 사용자 불러오기 실패';
+    if (g && g.date) s.title = g.date + ' 기준 (구글 애널리틱스)';
+    meta.appendChild(document.createTextNode(' '));
+    meta.appendChild(s);
+  });
 }
 renderHomeMeta();
 

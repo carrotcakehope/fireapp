@@ -5453,7 +5453,12 @@ async function buildingPick(item) {
   buildingState.error = "";
   renderBuilding();
   const params = new URLSearchParams({ admCd: item.admCd, bun: item.bun, ji: item.ji, mtYn: item.mtYn });
-  const req = buildingFetch("/building?" + params);
+  // 정부 서버가 잠깐 오류일 때가 있어, 서버·연결 오류면 2초 쉬고 한 번 더 (로딩 화면은 그대로 유지)
+  const req = buildingFetch("/building?" + params).catch(async (e) => {
+    if (e.message !== BUILDING_RETRY_MSG) throw e;
+    await new Promise((r) => setTimeout(r, 2000));
+    return buildingFetch("/building?" + params);
+  });
   // 0.7초 안에 오면 로딩 화면 없이 바로, 늦어지면 일구 로딩 화면을 띄우고 도착할 때까지 기다린다
   let overlayClosed = null;
   const overlayTimer = setTimeout(() => {
@@ -5797,6 +5802,12 @@ function renderBuilding() {
     if (s.error && !s.loading) html += `<div class="info-box blue">최근에 새로 생긴 건물이라면 세움터에는 있어도 여기서는 조회되지 않을 수 있습니다. 다시 시도해도 안 되면 세움터에서 확인해주세요.</div>
       <div class="br-actions"><button class="br-btn out wide" type="button" data-bld-eais>세움터 바로가기 <svg class="br-ext" aria-hidden="true"><use href="#i-link-sm"/></svg></button></div>`;
     if (t) {
+      // 정부 서버 오류로 중간 서버가 예전 저장본을 대신 보낸 경우
+      if (s.result.stale) {
+        const d = new Date(Number(s.result.savedAt) || 0);
+        const when = d.getTime() ? `${d.getMonth() + 1}월 ${d.getDate()}일` : "예전";
+        html += `<div class="info-box blue">정부 서버가 응답하지 않아 ${when}에 저장해둔 내용을 보여드립니다. 그 뒤에 바뀐 내용은 반영되지 않았을 수 있습니다.</div>`;
+      }
       html += renderBuildingCard(t);
       html += `<div class="br-actions">
         <button class="br-btn${s.showFloors ? " is-on" : ""}" type="button" data-bld-floors>${s.showFloors ? "층별 개요 닫기" : "층별 개요 보기"}</button>
@@ -19531,11 +19542,31 @@ document.getElementById('contact-confirm-ok').addEventListener('click', function
 })();
 
 // home-meta를 PATCH_NOTES와 동기화
+// 개발자 모드면 구글 애널리틱스 어제 활성 사용자 수도 붙인다 (Worker /ga-users, 페이지당 한 번만 불러옴)
+var gaUsersReq = null;
 function renderHomeMeta() {
   var on = localStorage.getItem('devMode') === 'true';
-  document.getElementById('home-meta').innerHTML =
+  var meta = document.getElementById('home-meta');
+  meta.innerHTML =
     PATCH_NOTES.version + ' / 최종 수정 ' + PATCH_NOTES.date +
     (on ? ' <span class="home-meta-dev">DEV MODE</span>' : '');
+  if (!on) return;
+  if (!gaUsersReq) {
+    gaUsersReq = fetch(BUILDING_API + '/ga-users')
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .catch(function () { return null; });
+  }
+  gaUsersReq.then(function (g) {
+    if (localStorage.getItem('devMode') !== 'true' || meta.querySelector('.home-meta-ga')) return;
+    var s = document.createElement('span');
+    s.className = 'home-meta-dev home-meta-ga';
+    s.textContent = g && typeof g.activeUsers === 'number'
+      ? '어제 활성 사용자 ' + g.activeUsers.toLocaleString('ko-KR') + '명'
+      : '어제 활성 사용자 불러오기 실패';
+    if (g && g.date) s.title = g.date + ' 기준 (구글 애널리틱스)';
+    meta.appendChild(document.createTextNode(' '));
+    meta.appendChild(s);
+  });
 }
 renderHomeMeta();
 
