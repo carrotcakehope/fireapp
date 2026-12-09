@@ -1,4 +1,4 @@
-const CACHE = 'fireapp-v487';
+const CACHE = 'fireapp-v488';
 
 const PRECACHE_FILES = [
   './index.html',
@@ -56,6 +56,8 @@ self.addEventListener('fetch', e => {
   if (e.request.destination === 'audio') return;
 
   const url = new URL(e.request.url);
+  // Worker API(날씨·사용자 수·건물 조회)는 SW를 거치지 않는다. 캐시 우선에 걸리면 배포 전까지 옛 응답이 박제된다.
+  if (url.hostname.endsWith('.workers.dev')) return;
   const filename = decodeURIComponent(url.pathname.split('/').pop() || '');
 
   // NETWORK_FIRST 목록: 항상 네트워크에서 최신본을 받아오고, 실패 시에만 캐시로 폴백

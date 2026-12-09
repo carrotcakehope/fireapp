@@ -18,7 +18,7 @@ export async function handleGaUsers(env, ctx) {
   if (saved && saved.data.date === date && Date.now() - saved.savedAt < GA_FRESH_MS) return saved.data;
   let data;
   try {
-    data = { date, activeUsers: await fetchActiveUsers(env) };
+    data = { date, activeUsers: await fetchActiveUsers(env, date) };
   } catch (e) {
     if (saved && saved.data.date === date) return saved.data;
     throw e;
@@ -30,20 +30,22 @@ export async function handleGaUsers(env, ctx) {
   return data;
 }
 
+// 한국 시각 09시에 날짜가 넘어간다: 09시 전엔 그저께, 09시부터 어제.
+// (KST 09:00 = UTC 00:00 이라 UTC 날짜 - 1일과 같다. 새벽엔 GA 집계가 덜 끝나서 이렇게 늦춤)
 function kstYesterday() {
-  const d = new Date(Date.now() + 9 * 3600 * 1000 - 86400 * 1000);
+  const d = new Date(Date.now() - 86400 * 1000);
   return d.toISOString().slice(0, 10);
 }
 
-async function fetchActiveUsers(env) {
+async function fetchActiveUsers(env, date) {
   if (!env.GA_SA_KEY) throw new Error("GA_SA_KEY가 등록되지 않음");
   const sa = JSON.parse(env.GA_SA_KEY);
   const token = await googleAccessToken(sa);
   const res = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${GA_PROPERTY}:runReport`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    // "yesterday"는 GA 속성에 설정된 시간대 기준
-    body: JSON.stringify({ dateRanges: [{ startDate: "yesterday", endDate: "yesterday" }], metrics: [{ name: "activeUsers" }] }),
+    // 날짜를 직접 지정 (GA 속성 시간대 기준 그 날짜)
+    body: JSON.stringify({ dateRanges: [{ startDate: date, endDate: date }], metrics: [{ name: "activeUsers" }] }),
     signal: AbortSignal.timeout(10000),
   });
   const body = await res.json().catch(() => ({}));
