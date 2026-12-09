@@ -455,6 +455,12 @@
       </div>
     </div>
 
+    <div id="home-reply-card" class="home-reply-card hidden">
+      <span class="home-reply-text">보내주신 의견에 답변이 왔어요</span>
+      <button id="home-reply-open" class="home-reply-btn is-primary" type="button">보기</button>
+      <button id="home-reply-dismiss" class="home-reply-btn" type="button">닫기</button>
+    </div>
+
     <div class="home-search-wrap">
       <div class="home-search-inner">
         <span class="home-search-icon"><svg class="ic-inline" aria-hidden="true"><use href="#i-search-sm"/></svg></span>
@@ -1314,6 +1320,27 @@
         <button id="feedback-send" class="btn btn-primary" type="button">보내기</button>
       </div>
       <p class="feedback-mail-note">메일로 보내고 싶다면 <button id="feedback-open-mail" class="feedback-link" type="button">메일 주소 보기</button></p>
+      <p id="feedback-reply-entry" class="feedback-mail-note hidden"><button id="feedback-open-reply" class="feedback-link" type="button">받은 답변 보기</button></p>
+    </div>
+  </div>
+
+  <!-- 의견 답변 보기·답장 (Worker /inbox ↔ 텔레그램) -->
+  <div id="reply-modal" class="reminder-modal-overlay hidden">
+    <div class="reminder-modal-box feedback-box">
+      <h3 class="reminder-modal-title">개발자 답변</h3>
+      <p class="reminder-modal-desc">보내주신 의견에 대해 여쭤볼 게 있어 남겨요. 답하지 않으셔도 괜찮아요.</p>
+      <div id="reply-thread" class="reply-thread"></div>
+      <div class="calc-form-row">
+        <label for="reply-message">답장 (선택)</label>
+        <textarea id="reply-message" class="calc-input feedback-textarea" rows="3" maxlength="300" placeholder="편하실 때 적어주세요"></textarea>
+        <div class="feedback-meta"><span></span><span id="reply-count">0 / 300</span></div>
+      </div>
+      <p id="reply-error" class="feedback-error"></p>
+      <div class="w-nav" style="margin-top:12px;">
+        <button id="reply-cancel" class="btn btn-ghost" type="button">닫기</button>
+        <button id="reply-send" class="btn btn-primary" type="button">답장 보내기</button>
+      </div>
+      <p class="feedback-mail-note"><button id="reply-optout" class="feedback-link" type="button">더 이상 답변 받지 않기</button></p>
     </div>
   </div>
 

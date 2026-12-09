@@ -6,11 +6,13 @@
 // - GET /ga-users   → 개발자 모드용 어제 활성 사용자 수 (ga.js, GA_SA_KEY)
 // - POST /feedback  → 의견 보내기를 텔레그램으로 전달 (feedback.js)
 // - POST /event     → 이벤트 응모를 텔레그램으로 전달 (event.js)
+// - POST /tg-webhook, GET·POST /inbox → 의견 답장 (inbox.js)
 
 import { handleFeedback } from "./feedback.js";
 import { handleEvent } from "./event.js";
 import { handleWeather } from "./weather.js";
 import { handleGaUsers } from "./ga.js";
+import { handleTgWebhook, handleInboxGet, handleInboxPost } from "./inbox.js";
 
 const ALLOWED_ORIGINS = [
   "https://fire-assistant.github.io",
@@ -35,7 +37,16 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
 
     const url = new URL(request.url);
+    // 텔레그램 서버가 부르는 곳이라 Origin 검사·CORS 없음 (비밀 토큰 헤더로 확인)
+    if (url.pathname === "/tg-webhook" && request.method === "POST") return handleTgWebhook(request, env);
     try {
+      if (url.pathname === "/inbox") {
+        if (!ALLOWED_ORIGINS.includes(origin)) return json({ ok: false, error: "forbidden" }, cors, 403);
+        if (request.method === "GET") return json(await handleInboxGet(url, env), cors);
+        if (request.method !== "POST") return json({ error: "method not allowed" }, cors, 405);
+        const [body, status] = await handleInboxPost(request, env);
+        return json(body, cors, status);
+      }
       if (url.pathname === "/feedback" || url.pathname === "/event") {
         if (request.method !== "POST") return json({ error: "method not allowed" }, cors, 405);
         if (!ALLOWED_ORIGINS.includes(origin)) return json({ ok: false, error: "forbidden" }, cors, 403);

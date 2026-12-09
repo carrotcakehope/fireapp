@@ -17407,6 +17407,11 @@ history.replaceState({ screen: 'home' }, '');
       window._pnClose();
       return;
     }
+    // 의견 답변 창이 열려 있으면 창만 닫기
+    if (window._replyIsOpen && window._replyIsOpen()) {
+      window._replyClose();
+      return;
+    }
     // 의견 보내기 모달이 열려 있으면 모달만 닫기
     if (window._feedbackIsOpen && window._feedbackIsOpen()) {
       window._feedbackClose();
@@ -19383,6 +19388,170 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
         sendBtn.disabled = false;
         sendBtn.textContent = '보내기';
       });
+  });
+})();
+
+// ── 의견 답변 (개발자가 텔레그램에서 답장 → Worker /inbox → 앱) ─────────────
+// - 의견을 보낸 적 있는 기기(feedbackDeviceId가 있음)만 확인한다.
+// - 새 답변마다 홈 카드는 한 번만 띄운다(inboxCardShownAt). 보기/닫기를 누르면 개발자에게 읽음/닫음이 알려진다.
+// - 지난 답변은 의견 보내기 창의 "받은 답변 보기"로 다시 볼 수 있다.
+(function initReplyInbox() {
+  var card = document.getElementById('home-reply-card');
+  var modal = document.getElementById('reply-modal');
+  var threadEl = document.getElementById('reply-thread');
+  var msgEl = document.getElementById('reply-message');
+  var countEl = document.getElementById('reply-count');
+  var errorEl = document.getElementById('reply-error');
+  var sendBtn = document.getElementById('reply-send');
+  var entry = document.getElementById('feedback-reply-entry');
+  var data = null;      // 마지막으로 받은 { msgs, latestDevAt }
+  var lastCheck = 0;
+  var sending = false;
+
+  function deviceId() {
+    try { return localStorage.getItem('feedbackDeviceId') || ''; } catch (e) { return ''; }
+  }
+
+  function post(body) {
+    body.deviceId = deviceId();
+    // text/plain으로 보내면 CORS 사전 확인(OPTIONS)이 필요 없다
+    return fetch(BUILDING_API + '/inbox', { method: 'POST', body: JSON.stringify(body) })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (d) { d._status = res.status; return d; });
+      });
+  }
+
+  function check() {
+    var id = deviceId();
+    if (!id || id === 'nostore') return;
+    if (Date.now() - lastCheck < 10 * 60 * 1000) return;
+    lastCheck = Date.now();
+    fetch(BUILDING_API + '/inbox?d=' + encodeURIComponent(id))
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (d) {
+        if (!d || !d.msgs || !d.msgs.length) {
+          data = null;
+          entry.classList.add('hidden');
+          return;
+        }
+        data = d;
+        entry.classList.remove('hidden');
+        var shown = Number(localStorage.getItem('inboxCardShownAt')) || 0;
+        if (d.latestDevAt > shown) {
+          localStorage.setItem('inboxCardShownAt', String(d.latestDevAt));
+          card.classList.remove('hidden');
+        }
+      })
+      .catch(function () {});
+  }
+
+  function hideCard(opened) {
+    if (card.classList.contains('hidden')) return;
+    card.classList.add('hidden');
+    post({ action: 'seen', opened: !!opened }).catch(function () {});
+  }
+
+  function fmt(at) {
+    var d = new Date(at);
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function renderThread() {
+    threadEl.innerHTML = '';
+    (data ? data.msgs : []).forEach(function (m) {
+      var row = document.createElement('div');
+      row.className = 'reply-msg ' + (m.from === 'dev' ? 'is-dev' : 'is-me');
+      var who = document.createElement('div');
+      who.className = 'reply-who';
+      who.textContent = (m.from === 'dev' ? '개발자' : '나') + ' · ' + fmt(m.at);
+      var body = document.createElement('div');
+      body.className = 'reply-body';
+      body.textContent = m.text;
+      row.appendChild(who);
+      row.appendChild(body);
+      threadEl.appendChild(row);
+    });
+    threadEl.scrollTop = threadEl.scrollHeight;
+  }
+
+  function open() {
+    if (!data) return;
+    if (window._feedbackClose) window._feedbackClose();
+    errorEl.textContent = '';
+    renderThread();
+    modal.classList.remove('hidden');
+  }
+
+  function close() {
+    modal.classList.add('hidden');
+  }
+
+  window._replyIsOpen = function () { return !modal.classList.contains('hidden'); };
+  window._replyClose = close;
+
+  document.getElementById('home-reply-open').addEventListener('click', function () {
+    hideCard(true);
+    open();
+  });
+  document.getElementById('home-reply-dismiss').addEventListener('click', function () {
+    hideCard(false);
+  });
+  document.getElementById('feedback-open-reply').addEventListener('click', open);
+  document.getElementById('reply-cancel').addEventListener('click', close);
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) close();
+  });
+  msgEl.addEventListener('input', function () {
+    countEl.textContent = msgEl.value.length + ' / 300';
+    errorEl.textContent = '';
+  });
+
+  sendBtn.addEventListener('click', function () {
+    if (sending) return;
+    var text = msgEl.value.trim();
+    if (!text) { errorEl.textContent = '답장 내용을 적어주세요.'; msgEl.focus(); return; }
+    sending = true;
+    sendBtn.disabled = true;
+    sendBtn.textContent = '보내는 중...';
+    post({ action: 'reply', text: text })
+      .then(function (d) {
+        if (d.ok) {
+          data.msgs.push({ from: 'me', text: text, at: Date.now() });
+          msgEl.value = '';
+          countEl.textContent = '0 / 300';
+          renderThread();
+          showToast('답장을 보냈어요. 감사합니다.');
+        } else if (d._status === 429) {
+          errorEl.textContent = '오늘은 더 보낼 수 없어요. 내일 다시 보내주세요.';
+        } else {
+          errorEl.textContent = '전송에 실패했어요. 잠시 후 다시 시도해 주세요.';
+        }
+      })
+      .catch(function () { errorEl.textContent = '전송에 실패했어요. 인터넷 연결을 확인해 주세요.'; })
+      .then(function () {
+        sending = false;
+        sendBtn.disabled = false;
+        sendBtn.textContent = '답장 보내기';
+      });
+  });
+
+  document.getElementById('reply-optout').addEventListener('click', function () {
+    if (!confirm('앞으로 개발자 답변을 받지 않을까요?')) return;
+    post({ action: 'optout' })
+      .then(function (d) {
+        if (!d.ok) throw new Error('fail');
+        data = null;
+        close();
+        card.classList.add('hidden');
+        entry.classList.add('hidden');
+        showToast('이제 답변을 받지 않아요.');
+      })
+      .catch(function () { errorEl.textContent = '처리하지 못했어요. 잠시 후 다시 시도해 주세요.'; });
+  });
+
+  setTimeout(check, 2500);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') check();
   });
 })();
 

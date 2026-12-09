@@ -4,7 +4,9 @@
 // - secret: TG_TOKEN(봇 토큰), TG_CHAT_ID(받을 대화방 번호)
 // - KV: FEEDBACK_KV(하루 횟수 세기). 차단: wrangler.toml [vars] FEEDBACK_BLOCK = "기기ID,IP표식,..."
 
-const CATEGORIES = ["버그", "불편한 점", "건의", "기타"];
+import { recordFeedback, cleanId } from "./inbox.js";
+
+const CATEGORIES =["버그", "불편한 점", "건의", "기타"];
 const MAX_MESSAGE = 300;
 const MAX_CONTACT = 100;
 const MAX_CONTEXT = 2500; // 탐색기 결과 화면에서 붙이는 입력값·판정 (텔레그램 메시지 4096자 안에 들어가게)
@@ -84,6 +86,8 @@ export async function handleFeedback(request, env) {
 
   const sent = await tg(env, "sendMessage", { chat_id: env.TG_CHAT_ID, text, parse_mode: "HTML" });
   const replyTo = sent?.result?.message_id;
+  // 답장 기능용: 이 의견을 기기 대화에 남기고, 텔레그램 메시지 번호 → 기기ID 번호표를 붙인다
+  await recordFeedback(env, cleanId(deviceId), category, message, replyTo);
 
   if (photos.length === 1) {
     const fd = new FormData();
