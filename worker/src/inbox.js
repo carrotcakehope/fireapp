@@ -79,12 +79,14 @@ async function onTgMessage(env, msg) {
   let id = "";
   try { id = cleanId(await env.FEEDBACK_KV.get("tgmsg:" + reply.message_id)); } catch {}
   const replyText = String(reply.text || reply.caption || "");
-  if (!id) {
+  // 글자로 찾는 건 의견 메시지("의견이 왔어요")와 사용자 답장("[답장]")만. 이벤트 응모 등 다른 메시지는 제외.
+  const isFeedbackMsg = /^\[[^\]]+\] 의견이 왔어요/.test(replyText) || /^\[답장\]/.test(replyText);
+  if (!id && isFeedbackMsg) {
     const m = replyText.match(/기기ID:\s*([a-zA-Z0-9]+)/);
     id = m ? cleanId(m[1]) : "";
   }
   if (!id) {
-    await say("어느 기기로 보낼지 모르겠어요. 의견 메시지(기기ID가 적힌 것)에 답장해 주세요.");
+    await say("답장은 의견 메시지(또는 사용자 답장 메시지)에만 할 수 있어요. 전달하지 않았어요.");
     return;
   }
 
@@ -100,7 +102,7 @@ async function onTgMessage(env, msg) {
     return;
   }
   // 저장해 둔 대화가 없으면(기능 도입 전 의견) 원래 의견 내용을 텔레그램 메시지에서 꺼내 앞에 넣는다
-  if (!t.msgs.length) {
+  if (!t.msgs.length && /^\[[^\]]+\] 의견이 왔어요/.test(replyText)) {
     const head = replyText.split(/\n연락처:/)[0];
     const lines = head.split("\n");
     const cat = (lines[0].match(/^\[(.+?)\]/) || [])[1];
