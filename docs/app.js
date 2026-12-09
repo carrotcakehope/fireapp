@@ -19504,6 +19504,8 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
     errorEl.textContent = '';
     renderThread();
     modal.classList.remove('hidden');
+    // 창이 숨어 있을 땐 높이가 0이라 renderThread의 스크롤이 안 먹는다. 보이고 나서 맨 아래(최신 메시지)로.
+    threadEl.scrollTop = threadEl.scrollHeight;
   }
 
   function close() {
