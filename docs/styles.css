@@ -5078,6 +5078,22 @@ html:has(.reminder-modal-overlay:not(.hidden), .pn-overlay:not(.hidden), .fac-mo
   background: color-mix(in srgb, var(--blue) 10%, var(--surface));
 }
 .home-reply-card.hidden { display: none; }
+/* 이미 본 답변: 답장하거나 ✕를 누를 때까지 작은 줄로 남겨 다시 들어갈 수 있게 */
+.home-reply-card.is-recent {
+  padding: 6px 8px 6px 14px;
+  border-color: var(--border);
+  background: var(--surface);
+}
+.home-reply-card.is-recent .home-reply-text {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.home-reply-card.is-recent #home-reply-dismiss {
+  padding: 6px 9px;
+  border-color: transparent;
+  background: none;
+}
 .home-reply-text {
   flex: 1;
   min-width: 0;

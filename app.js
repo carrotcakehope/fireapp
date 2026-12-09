@@ -19431,6 +19431,7 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
       .then(function (d) {
         if (!d || !d.msgs || !d.msgs.length) {
           data = null;
+          setCard('');
           entry.classList.add('hidden');
           return;
         }
@@ -19439,15 +19440,38 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
         var shown = Number(localStorage.getItem('inboxCardShownAt')) || 0;
         if (d.latestDevAt > shown) {
           localStorage.setItem('inboxCardShownAt', String(d.latestDevAt));
-          card.classList.remove('hidden');
+          setCard('new');
+        } else {
+          setCard('recent');
         }
       })
       .catch(function () {});
   }
 
+  // 홈 카드 모양: new = 새 답변 알림(보기/닫기), recent = 작은 "다시 보기" 줄(보기/✕)
+  // 작은 줄은 마지막 메시지가 개발자 것인 동안 계속 남는다. 답장하면(마지막이 내 것) 사라지고,
+  // ✕를 누르면 그 답변까지 숨긴다(inboxHiddenAt). 새 답변이 오면 다시 뜬다. 답변 받기 끄기와는 별개.
+  var cardMode = '';
+  var cardText = card.querySelector('.home-reply-text');
+  var dismissBtn = document.getElementById('home-reply-dismiss');
+  function setCard(mode) {
+    if (mode === 'recent') {
+      var last = data && data.msgs[data.msgs.length - 1];
+      var hiddenAt = Number(localStorage.getItem('inboxHiddenAt')) || 0;
+      if (!last || last.from !== 'dev' || data.latestDevAt <= hiddenAt) mode = '';
+    }
+    cardMode = mode;
+    card.classList.toggle('hidden', !mode);
+    card.classList.toggle('is-recent', mode === 'recent');
+    cardText.textContent = mode === 'recent' ? '개발자 답변 다시 보기' : '보내주신 의견에 답변이 왔어요';
+    dismissBtn.textContent = mode === 'recent' ? '✕' : '닫기';
+    dismissBtn.setAttribute('aria-label', mode === 'recent' ? '이 답변 숨기기' : '닫기');
+    dismissBtn.title = mode === 'recent' ? '이 답변 숨기기 (새 답변이 오면 다시 보여요)' : '';
+  }
+
   function hideCard(opened) {
-    if (card.classList.contains('hidden')) return;
-    card.classList.add('hidden');
+    if (cardMode !== 'new') return;
+    setCard('recent');
     post({ action: 'seen', opened: !!opened }).catch(function () {});
   }
 
@@ -19494,6 +19518,11 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
     open();
   });
   document.getElementById('home-reply-dismiss').addEventListener('click', function () {
+    if (cardMode === 'recent') {
+      localStorage.setItem('inboxHiddenAt', String(data ? data.latestDevAt : Date.now()));
+      setCard('');
+      return;
+    }
     hideCard(false);
   });
   document.getElementById('feedback-open-reply').addEventListener('click', open);
@@ -19520,6 +19549,7 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
           msgEl.value = '';
           countEl.textContent = '0 / 300';
           renderThread();
+          setCard(''); // 답장했으니 홈의 "다시 보기" 줄은 치운다 (새 답변이 오면 다시 뜸)
           showToast('답장을 보냈어요. 감사합니다.');
         } else if (d._status === 429) {
           errorEl.textContent = '오늘은 더 보낼 수 없어요. 내일 다시 보내주세요.';
@@ -19542,7 +19572,7 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
         if (!d.ok) throw new Error('fail');
         data = null;
         close();
-        card.classList.add('hidden');
+        setCard('');
         entry.classList.add('hidden');
         showToast('이제 답변을 받지 않아요.');
       })
