@@ -40,7 +40,10 @@ export function mapTgMessage(env, messageId, id) {
 export async function recordFeedback(env, id, category, message, tgMessageId) {
   if (!id) return;
   try {
-    const t = await loadThread(env, id);
+    let t = await loadThread(env, id);
+    // 답변 받기를 껐던 기기가 새 의견을 보내면: 끄기를 풀고 새 대화로 시작.
+    // 이전 대화(새 의견보다 앞선 텔레그램 메시지 = 메시지 번호가 더 작은 것)에 답장하면 계속 막는다(blockBeforeMsg).
+    if (t.optout) t = { msgs: [], seenAt: 0, optout: false, blockBeforeMsg: tgMessageId || 0 };
     t.msgs.push({ from: "me", text: `[${category}] ${message}`, at: Date.now() });
     await Promise.all([saveThread(env, id, t), mapTgMessage(env, tgMessageId, id)]);
   } catch {}
@@ -99,6 +102,11 @@ async function onTgMessage(env, msg) {
   const t = await loadThread(env, id);
   if (t.optout) {
     await say(`기기 <code>${id}</code> 사용자는 답변 받기를 껐어요. 전달하지 않았어요.`);
+    return;
+  }
+  // 텔레그램 메시지 번호는 한 대화방 안에서 계속 커진다. 새 의견 메시지보다 번호가 작으면 이전 대화.
+  if (t.blockBeforeMsg && reply.message_id < t.blockBeforeMsg) {
+    await say(`이전 대화는 사용자가 답변 받기를 껐어요. 전달하지 않았어요. 새로 온 의견 메시지에 답장해 주세요.`);
     return;
   }
   // 저장해 둔 대화가 없으면(기능 도입 전 의견) 원래 의견 내용을 텔레그램 메시지에서 꺼내 앞에 넣는다
@@ -182,7 +190,7 @@ export async function handleInboxPost(request, env) {
   if (body.action === "optout") {
     t.optout = true;
     await saveThread(env, id, t);
-    await tgSend(`기기 <code>${id}</code> 사용자가 <b>답변 받기를 껐어요</b>. 앞으로 답장해도 전달되지 않아요.`);
+    await tgSend(`기기 <code>${id}</code> 사용자가 <b>답변 받기를 껐어요</b>. 이 대화에는 더 답장해도 전달되지 않아요. (새 의견을 보내오면 그 의견에는 답장할 수 있어요)`);
     return [{ ok: true }, 200];
   }
 
