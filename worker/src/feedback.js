@@ -1,6 +1,6 @@
 // 의견 보내기 → 텔레그램 전달
 // - POST /feedback (multipart/form-data)
-//   category, message, contact, device(JSON 문자열), deviceId, website(봇 함정 칸, 사람은 비워둠), photo(최대 3장)
+//   category, message, name, contact, device(JSON 문자열), deviceId, website(봇 함정 칸, 사람은 비워둠), photo(최대 3장)
 // - secret: TG_TOKEN(봇 토큰), TG_CHAT_ID(받을 대화방 번호)
 // - KV: FEEDBACK_KV(하루 횟수 세기). 차단: wrangler.toml [vars] FEEDBACK_BLOCK = "기기ID,IP표식,..."
 
@@ -9,6 +9,7 @@ import { recordFeedback, cleanId } from "./inbox.js";
 const CATEGORIES =["버그", "불편한 점", "건의", "기타"];
 const MAX_MESSAGE = 300;
 const MAX_CONTACT = 100;
+const MAX_NAME = 20;
 const MAX_CONTEXT = 2500; // 탐색기 결과 화면에서 붙이는 입력값·판정 (텔레그램 메시지 4096자 안에 들어가게)
 const MAX_PHOTOS = 3;
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024; // 앱에서 줄여 보내므로 보통 300KB 안팎
@@ -34,6 +35,7 @@ export async function handleFeedback(request, env) {
   const category = String(form.get("category") || "");
   const message = String(form.get("message") || "").trim();
   const contact = String(form.get("contact") || "").trim();
+  const name = String(form.get("name") || "").trim().slice(0, MAX_NAME); // 옛 앱은 이름 칸이 없어 빈 값
   const context = String(form.get("context") || "").trim().slice(0, MAX_CONTEXT);
   const deviceId = String(form.get("deviceId") || "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 16) || "unknown";
   if (!CATEGORIES.includes(category) || !message || message.length > MAX_MESSAGE || contact.length > MAX_CONTACT) {
@@ -73,7 +75,9 @@ export async function handleFeedback(request, env) {
     "",
     esc(message),
     "",
+    // 답장 기능(inbox.js)이 "\n연락처:" 앞까지를 원래 의견으로 읽으므로 이름은 연락처 다음 줄에 둔다
     `연락처: ${contact ? esc(contact) : "없음"}`,
+    `이름: ${name ? esc(name) : "없음"}`,
     ...(context ? ["──────────", `<pre>${esc(context)}</pre>`] : []),
     "──────────",
     `기기: ${esc(clip(device.os))} / ${esc(clip(device.app))} / ${esc(clip(device.browser))}`,

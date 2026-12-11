@@ -1309,6 +1309,10 @@
         <input id="feedback-photo-input" type="file" accept="image/*" multiple hidden>
       </div>
       <div class="calc-form-row">
+        <label for="feedback-name">이름 (선택)</label>
+        <input id="feedback-name" class="calc-input" type="text" maxlength="20" placeholder="홍길동" autocomplete="off">
+      </div>
+      <div class="calc-form-row">
         <label for="feedback-contact">답장 받을 연락처 (선택)</label>
         <input id="feedback-contact" class="calc-input" type="text" maxlength="100" placeholder="이메일 또는 전화번호" autocomplete="off">
       </div>
@@ -1321,6 +1325,18 @@
       </div>
       <p class="feedback-mail-note">메일로 보내고 싶다면 <button id="feedback-open-mail" class="feedback-link" type="button">메일 주소 보기</button></p>
       <p id="feedback-reply-entry" class="feedback-mail-note hidden"><button id="feedback-open-reply" class="feedback-link" type="button">받은 답변 보기</button></p>
+    </div>
+  </div>
+
+  <!-- 의견 보내기: 이름·연락처 둘 다 비었을 때 확인 -->
+  <div id="feedback-anon-modal" class="reminder-modal-overlay hidden">
+    <div class="reminder-modal-box">
+      <h3 class="reminder-modal-title">이름과 연락처 없이 보낼까요?</h3>
+      <p class="reminder-modal-desc">이름과 연락처를 적지 않아도 익명으로 보낼 수 있어요. 다만 보내주신 내용을 정확히 이해하려면 직접 여쭤보는 게 도움이 될 때가 많아서, 남겨주시면 감사하겠습니다.</p>
+      <div class="w-nav" style="margin-top:16px;">
+        <button id="feedback-anon-send" class="btn btn-ghost" type="button">그냥 보내기</button>
+        <button id="feedback-anon-fill" class="btn btn-primary" type="button">이름·연락처 적기</button>
+      </div>
     </div>
   </div>
 

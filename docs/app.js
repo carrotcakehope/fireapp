@@ -45,7 +45,7 @@ function trackMenuClick(menuName) {
 // ── 패치노트 설정 (여기만 수정하면 됩니다) ──────────────────────────────
 const PATCH_NOTES = {
   version: "v1.1.3",
-  date: "2026-12-09",
+  date: "2026-12-11",
   // type: notice(맨 위 문장) / event(감사 이벤트 카드, 마감 후 자동으로 빠짐) / new(아이콘 카드) / improve(바뀐 점) / fix(고친 점)
   // new 항목은 desc(한 줄 설명), icon(index.html의 <symbol> id), accent(red/green/blue/amber),
   // open(누르면 실행할 메인 메뉴 버튼 id)을 선택으로 적는다.
@@ -5954,7 +5954,7 @@ const yearState = {
     yEraChoice: "after2004",
     yOccupancyType: "neighborhood",
     yAutoCalcAreas: "yes",
-    yPermitdate: "2026-12-09",
+    yPermitdate: "2026-12-11",
     yTotalArea: "1500",
     yAboveGroundFloors: "4",
     yBasementFloors: "0",
@@ -19104,7 +19104,9 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
   var categoryEl = document.getElementById('feedback-category');
   var messageEl = document.getElementById('feedback-message');
   var countEl = document.getElementById('feedback-count');
+  var nameEl = document.getElementById('feedback-name');
   var contactEl = document.getElementById('feedback-contact');
+  var anonModal = document.getElementById('feedback-anon-modal');
   var websiteEl = document.getElementById('feedback-website');
   var photosEl = document.getElementById('feedback-photos');
   var addBtn = document.getElementById('feedback-photo-add');
@@ -19204,6 +19206,7 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
   function resetForm() {
     categoryEl.value = '';
     messageEl.value = '';
+    nameEl.value = '';
     contactEl.value = '';
     websiteEl.value = '';
     countEl.textContent = '0 / 300';
@@ -19262,11 +19265,16 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
   }
 
   function close() {
+    anonModal.classList.add('hidden');
     modal.classList.add('hidden');
   }
 
   window._feedbackIsOpen = function () { return !modal.classList.contains('hidden'); };
-  window._feedbackClose = close;
+  // 뒤로가기: 익명 확인창이 떠 있으면 그것만 닫고 의견 창은 남긴다
+  window._feedbackClose = function () {
+    if (!anonModal.classList.contains('hidden')) { anonModal.classList.add('hidden'); return; }
+    close();
+  };
   window._getFeedbackDeviceId = getDeviceId;
 
   // 맨 위 감사 이벤트 입구 (마감 후엔 안 보임)
@@ -19349,10 +19357,32 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
     if (sending) return;
     if (!categoryEl.value) { setError('분류를 선택해 주세요.'); categoryEl.focus(); return; }
     if (!messageEl.value.trim()) { setError('내용을 적어주세요.'); messageEl.focus(); return; }
+    // 이름·연락처 둘 다 비었으면 한 번 여쭤본다 (강제 아님)
+    if (!nameEl.value.trim() && !contactEl.value.trim()) {
+      anonModal.classList.remove('hidden');
+      return;
+    }
+    sendFeedback();
+  });
 
+  document.getElementById('feedback-anon-send').addEventListener('click', function () {
+    anonModal.classList.add('hidden');
+    sendFeedback();
+  });
+  document.getElementById('feedback-anon-fill').addEventListener('click', function () {
+    anonModal.classList.add('hidden');
+    nameEl.focus();
+  });
+  anonModal.addEventListener('click', function (e) {
+    if (e.target === anonModal) anonModal.classList.add('hidden');
+  });
+
+  function sendFeedback() {
+    if (sending) return;
     var fd = new FormData();
     fd.append('category', categoryEl.value);
     fd.append('message', messageEl.value.trim());
+    fd.append('name', nameEl.value.trim());
     fd.append('contact', contactEl.value.trim());
     fd.append('website', websiteEl.value);
     fd.append('deviceId', getDeviceId());
@@ -19388,7 +19418,7 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
         sendBtn.disabled = false;
         sendBtn.textContent = '보내기';
       });
-  });
+  }
 })();
 
 // ── 의견 답변 (개발자가 텔레그램에서 답장 → Worker /inbox → 앱) ─────────────
