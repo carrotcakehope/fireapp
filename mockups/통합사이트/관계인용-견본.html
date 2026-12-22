@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="winter" data-mode="citizen">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관계인용 화면 견본</title>
+<link rel="stylesheet" href="../../styles.css">
+<style>
+/* 모양은 앱 styles.css 그대로. 여기는 새로 생긴 것만 */
+html[data-mode="citizen"]{--red:#2c8464;--red-soft:#2c7a5e;--border:#b5d0c5;--border2:#8fb8a7;--bg:#eff6f3;--surface:#f8fcfa;--surface2:#e6f1ec;--surface3:#d7e8e0;--text-muted:#45665a;--text-dim:#4f7164}
+html[data-mode="citizen"] .home-header{background:linear-gradient(135deg,#d3eadf,#eef7f3)}
+html[data-mode="citizen"] :is(.home-title span,.home-badge){color:var(--red-soft)}
+html[data-mode="citizen"] .home-header::after{background:var(--red)}
+html[data-mode="citizen"] .home-badge::before{background:var(--red);box-shadow:none}
+html[data-mode="citizen"] .topbar{background:var(--surface2)}
+[hidden]{display:none!important}
+.switch{position:relative;display:block;width:106px;height:34px;margin:8px 0 0 auto;padding:0 13px 0 38px;border:0;border-radius:17px;background:var(--red);color:#fff;font-size:14px;font-weight:700;line-height:34px;text-align:center;white-space:nowrap;cursor:pointer;transition:background .2s}
+.switch::before{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .2s}
+.switch::after{content:"";position:absolute;inset:-6px}
+.switch[aria-checked=true]{padding:0 38px 0 13px}
+.switch[aria-checked=true]::before{transform:translateX(72px)}
+.home-search-inner{position:relative}
+@media(prefers-reduced-motion:reduce){.switch,.switch::before{transition:none}}
+.stand{position:absolute;right:250px;bottom:calc(100% - 4px);width:88px;height:88px;image-rendering:pixelated;pointer-events:none}
+[data-mode="citizen"] .mt-title{font-size:16.5px;word-break:keep-all;text-wrap:balance;padding-right:18px}
+[data-mode="citizen"] .mt-desc{font-size:13px;word-break:keep-all;padding-right:18px}
+.go-site{display:flex;align-items:center;gap:14px;margin-top:10px;padding:14px 16px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);text-decoration:none}
+.go-site img{width:52px;height:52px;margin:-6px 0;image-rendering:pixelated}
+.go-site b{display:block;font-size:16px}
+.go-site small{font-size:13.5px;color:var(--text-muted)}
+.none{padding:20px;text-align:center;color:var(--text-muted)}
+#sub{height:100vh;height:100dvh}
+#sub iframe{flex:1;width:100%;border:0;background:none}
+.body{flex:1;overflow-y:auto;padding:16px}
+.body>div{max-width:720px;margin:0 auto}
+.lead{margin:0 0 6px;font-size:20px;font-weight:800;line-height:1.4;word-break:keep-all}
+.body p,.body li{font-size:15.5px;line-height:1.7;word-break:keep-all}
+.body p{margin:0 0 12px}
+.body ul{margin:14px 0;padding-left:20px}
+.body li{margin-bottom:6px}
+.sheet{overflow-x:auto;margin:12px 0 6px}
+.paper{display:block;width:100%;min-width:600px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.zoom,.swipe{color:var(--text-muted);font-size:13px}
+@media(min-width:680px){.swipe{display:none}}
+.where{margin:0;color:var(--red-soft);font-size:13.5px;font-weight:700}
+.bar{height:6px;margin:0 0 16px;border-radius:9px;background:var(--surface3);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+.tip{padding:12px 14px;border-radius:12px;background:var(--surface2);font-size:14.5px;line-height:1.6}
+.warn{margin:12px 0;word-break:keep-all;border-left:4px solid #d93025;background:#fdecea;color:#5c1712}
+.photo{display:grid;place-items:center;gap:4px;min-height:190px;margin:12px 0 6px;padding:20px;border:2px dashed var(--border2);border-radius:12px;background:var(--surface);color:var(--text-muted);font-size:14px;text-align:center;word-break:keep-all}
+.photo svg{width:34px;height:34px}
+.nav{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:10px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--bg)}
+.nav button{min-height:50px;border:1px solid var(--border2);border-radius:12px;background:var(--surface);color:var(--text);font-size:16px;font-weight:700;cursor:pointer}
+.nav .main{border-color:var(--red);background:var(--red);color:#fff}
+.nav button:disabled{opacity:.4;cursor:default}
+.jump{min-height:40px;max-width:44%;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:14px}
+.info{margin:12px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.info div{padding:12px 16px;border-bottom:1px solid var(--border)}
+.info div:last-child{border:0}
+.info dt{font-size:14px;color:var(--text-muted)}
+.info dd{margin:0;font-size:17px;font-weight:700}
+.info small{display:block;font-size:13.5px;font-weight:400;color:var(--text-muted)}
+@media(min-width:900px){.stand{right:300px}}
+@media(max-width:540px){.switch{margin-left:160px}.stand{left:14px;right:auto;width:76px;height:76px}.home-header{padding-bottom:16px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- 01 소화기 -->
+      <symbol id="i-ext" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 17v-4h8v4"/>
+        <path d="M19 9h11l-3 4"/>
+        <path d="M28 12c6 0 9 4 9 10v6"/>
+        <path d="M35 28h4l-1 5h-2z"/>
+        <rect x="16" y="17" width="16" height="25" rx="4" fill="var(--acc)"/>
+        <rect fill="var(--surface)" x="16" y="25" width="16" height="8"/>
+        <path d="M21 29h6"/>
+      </symbol>
+  
+      <!-- 02 다중이용업소 (비상구 유도등 + 문) -->
+      <symbol id="i-exit" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="11" y="5" width="26" height="9" rx="1.5" fill="var(--acc)"/>
+        <path d="M18 9.5h11M25.5 6.8l3.5 2.7-3.5 2.7" stroke="var(--surface)"/>
+        <rect fill="var(--surface)" x="13" y="18" width="22" height="24"/>
+        <path d="M13 18l11 3v19l-11 2z" fill="var(--acc)" fill-opacity=".35"/>
+        <circle cx="21" cy="31" r="1.2" fill="currentColor" stroke="none"/>
+        <path d="M7 42h34"/>
+      </symbol>
+
+      <!-- 다중이용업소 안전시설 탐색 (비상구 + 소화기). 판독기 i-exit와 구분용, 소화기는 i-ext를 축소해 항상 빨강 -->
+      <symbol id="i-exit-ext" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="5" width="22" height="8" rx="1.5" fill="var(--acc)"/>
+        <path d="M9 9h10M16.5 6.6l3 2.4-3 2.4" stroke="var(--surface)"/>
+        <rect fill="var(--surface)" x="6" y="17" width="18" height="25"/>
+        <path d="M6 17l9 2.6v20l-9 2.4z" fill="var(--acc)" fill-opacity=".35"/>
+        <circle cx="12.5" cy="30" r="1.1" fill="currentColor" stroke="none"/>
+        <path d="M2 42h44"/>
+        <g transform="translate(19.5 15.5) scale(0.63)" stroke-width="3.2">
+          <path d="M20 17v-4h8v4"/>
+          <path d="M19 9h11l-3 4"/>
+          <path d="M28 12c6 0 9 4 9 10v6"/>
+          <path d="M35 28h4l-1 5h-2z"/>
+          <rect x="16" y="17" width="16" height="25" rx="4" fill="#d93025"/>
+          <rect fill="var(--surface)" x="16" y="25" width="16" height="8"/>
+          <path d="M21 29h6"/>
+        </g>
+      </symbol>
+  
+      <!-- 03 법정기한 (알람시계) -->
+      <symbol id="i-alarm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 15a6.5 6.5 0 0 1 10-8z" fill="var(--acc)"/>
+        <path d="M41 15a6.5 6.5 0 0 0-10-8z" fill="var(--acc)"/>
+        <path d="M14 38l-3 4M34 38l3 4"/>
+        <circle fill="var(--surface)" cx="24" cy="26" r="14"/>
+        <path d="M24 18v8l6 4" stroke="var(--acc)" stroke-width="2.6"/>
+        <circle cx="24" cy="26" r="1.4" fill="currentColor" stroke="none"/>
+      </symbol>
+  
+      <!-- 04 자체점검 (점검표) -->
+      <symbol id="i-clip" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect fill="var(--surface)" x="11" y="10" width="26" height="32" rx="3"/>
+        <rect x="18" y="7" width="12" height="6" rx="2" fill="var(--acc)"/>
+        <path d="M16 21l2 2 4-4M25 21h7"/>
+        <path d="M16 29l2 2 4-4M25 29h7"/>
+        <rect x="16" y="35" width="5" height="3" rx=".5"/>
+        <path d="M25 37h5"/>
+      </symbol>
+  
+      <!-- 05 소방시설 도감 (색인 탭 도감) -->
+      <symbol id="i-index" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="34" y="11" width="6" height="7" rx="1.5" fill="var(--acc)"/>
+        <rect x="34" y="20" width="6" height="7" rx="1.5" fill="var(--acc)" fill-opacity=".6"/>
+        <rect x="34" y="29" width="6" height="7" rx="1.5" fill="var(--acc)" fill-opacity=".3"/>
+        <rect fill="var(--surface)" x="9" y="7" width="27" height="35" rx="2"/>
+        <path d="M14 7v35"/>
+        <rect x="19" y="14" width="12" height="7" rx="1" fill="var(--acc)"/>
+        <path d="M19 27h12M19 32h8"/>
+      </symbol>
+  
+      <!-- 06 유틸리티 (공구함) -->
+      <symbol id="i-toolbox" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect fill="var(--surface)" x="10" y="11" width="5" height="11" rx="1"/>
+        <path d="M12.5 14v2M12.5 18v2"/>
+        <path d="M34 22V11"/>
+        <rect x="32" y="6" width="4" height="6" rx="1" fill="var(--acc)"/>
+        <path d="M18 21v-4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4"/>
+        <rect x="6" y="21" width="36" height="20" rx="2.5" fill="var(--acc)"/>
+        <path d="M6 28h36"/>
+        <rect fill="var(--surface)" x="21" y="25.5" width="6" height="5" rx="1"/>
+      </symbol>
+  
+      <!-- 07 건축물대장 (도면 + 집) -->
+      <symbol id="i-plan" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect fill="var(--surface)" x="6" y="8" width="30" height="32" rx="2"/>
+        <path d="M11 15h12v10h-12zM23 20h6v12h-18v-7" stroke="var(--acc)"/>
+        <path d="M11 36h8"/>
+        <path fill="var(--surface)" d="M28 42V24l7-5 7 5v18z"/>
+        <rect x="32.5" y="34" width="5" height="8" fill="var(--acc)" stroke-width="2"/>
+        <path d="M25 42h20"/>
+      </symbol>
+
+      <!-- ── 하위 메뉴·이용 안내 ── -->
+      <!-- 다중이용업소 해당 여부 판독기 (가게 + 체크) -->
+      <symbol id="i-shopcheck" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="var(--surface)" d="M8 20v19h24V20"/>
+        <rect fill="var(--surface)" x="12" y="27" width="7" height="12"/>
+        <path d="M9 10h22l3 8H6z" fill="var(--acc)"/>
+        <path d="M6 18a3.5 3.5 0 0 0 7 0a3.5 3.5 0 0 0 7 0a3.5 3.5 0 0 0 7 0a3.5 3.5 0 0 0 7 0" fill="var(--acc)"/>
+        <path d="M15 10l-1 8M20 10v8M25 10l1 8" stroke="var(--surface)"/>
+        <path d="M4 39h24"/>
+        <circle cx="36" cy="34" r="8" fill="var(--acc)"/>
+        <path d="M32.5 34l2.5 2.5 4.5-5" stroke="var(--surface)" stroke-width="2.4"/>
+      </symbol>
+      <!-- 작동·종합 대상 판독기 (건물 + 체크) -->
+      <symbol id="i-bldcheck" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="var(--surface)" d="M9 42V8h20v34"/>
+        <g fill="var(--acc)" stroke="none"><rect x="13" y="12" width="4" height="4"/><rect x="21" y="12" width="4" height="4"/><rect x="13" y="19" width="4" height="4"/><rect x="21" y="19" width="4" height="4"/><rect x="13" y="26" width="4" height="4"/></g>
+        <path d="M5 42h24"/>
+        <circle cx="35" cy="34" r="8" fill="var(--acc)"/>
+        <path d="M31.5 34l2.5 2.5 4.5-5" stroke="var(--surface)" stroke-width="2.4"/>
+      </symbol>
+      <!-- 보고서 읽는법 (문서 + 형광펜) -->
+      <symbol id="i-highlight" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect fill="var(--surface)" x="8" y="5" width="25" height="35" rx="2"/>
+        <rect x="12" y="16.5" width="17" height="6" rx="1" fill="var(--acc)" fill-opacity=".45" stroke="none"/>
+        <path d="M13 12h15M13 19.5h15M13 27h15M13 33h9"/>
+        <path d="M31 36l11-11 3.5 3.5-11 11z" fill="var(--acc)"/>
+        <path d="M31 36l-2 5.5 5.5-2"/>
+      </symbol>
+      <!-- 바로가기 추가 (휴대폰 + 받기) -->
+      <symbol id="i-install" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect fill="var(--surface)" x="13" y="4" width="22" height="40" rx="3.5"/>
+        <path d="M21 8h6"/>
+        <path d="M24 15v14M18 23l6 6 6-6" stroke="var(--acc)" stroke-width="2.6"/>
+        <path d="M18 35h12" stroke="var(--acc)" stroke-width="2.6"/>
+      </symbol>
+      <!-- 테마 전환 (낮·밤 반반) -->
+      <symbol id="i-daynight" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 5v4M24 39v4M10.5 10.5l2.8 2.8M10.5 37.5l2.8-2.8M5 24h4"/>
+        <circle fill="var(--surface)" cx="24" cy="24" r="11"/>
+        <path d="M24 13a11 11 0 0 1 0 22z" fill="var(--acc)"/>
+      </symbol>
+      <!-- 결과 저장·D-day 알림 (알림 종) -->
+      <symbol id="i-bell" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 5v3"/>
+        <path fill="var(--surface)" d="M24 8c-7 0-11 5-11 12v8l-4 6h30l-4-6v-8c0-7-4-12-11-12z"/>
+        <path d="M20 38a4 4 0 0 0 8 0"/>
+        <circle cx="35" cy="11" r="5.5" fill="var(--acc)"/>
+      </symbol>
+      <!-- 참고용 안내 (i) -->
+      <symbol id="i-info" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle fill="var(--surface)" cx="24" cy="24" r="18"/>
+        <path d="M24 21v13" stroke="var(--acc)" stroke-width="3.2"/>
+        <circle cx="24" cy="14.5" r="2.2" fill="var(--acc)" stroke="none"/>
+      </symbol>
+      <!-- 글자 옆 작은 종 (알림판 제목·메인화면에 표시 버튼): 선만, 점은 --acc 없으면 글자색 -->
+      <symbol id="i-bell-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 5v3"/>
+        <path d="M24 8c-7 0-11 5-11 12v8l-4 6h30l-4-6v-8c0-7-4-12-11-12z"/>
+        <path d="M20 39a4 4 0 0 0 8 0"/>
+        <circle cx="35" cy="11" r="6" fill="var(--acc, currentColor)" stroke="none"/>
+      </symbol>
+      <!-- 글자 옆 작은 복사 (결과 복사 버튼): 겹친 종이 두 장 -->
+      <symbol id="i-copy-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 13V9a3 3 0 0 1 3-3h17a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3h-4"/>
+        <rect x="8" y="15" width="25" height="27" rx="3"/>
+      </symbol>
+      <!-- 근거 법령 칩의 바깥 링크 화살표 -->
+      <symbol id="i-link-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 34L34 14M19 14h15v15"/>
+      </symbol>
+      <!-- 상단 홈 버튼: 집 윤곽 -->
+      <symbol id="i-home-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 23L24 8l18 15"/>
+        <path d="M11 19v20a2 2 0 0 0 2 2h22a2 2 0 0 0 2-2V19"/>
+        <path d="M20 41V30h8v11"/>
+      </symbol>
+      <!-- 메인 화면 테마 버튼: 낮·밤 반반 (작은 크기용) -->
+      <symbol id="i-daynight-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 4v4M24 40v4M9.9 9.9l2.8 2.8M9.9 38.1l2.8-2.8M4 24h4"/>
+        <circle cx="24" cy="24" r="11"/>
+        <path d="M24 13a11 11 0 0 1 0 22z" fill="currentColor"/>
+      </symbol>
+      <!-- 기산일 선택: 날짜 하나를 찍은 달력 -->
+      <symbol id="i-pickday-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="7" y="10" width="34" height="31" rx="4"/>
+        <path d="M7 19h34M16 6v7M32 6v7"/>
+        <rect x="14" y="25" width="9" height="9" rx="1.5" fill="currentColor" stroke="none"/>
+      </symbol>
+      <!-- ── 글자 옆 작은 아이콘들 ── -->
+      <symbol id="i-search-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6">
+        <circle cx="21" cy="21" r="12"/>
+        <path d="M30 30l11 11"/>
+      </symbol>
+      <symbol id="i-phone-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+        <rect x="13" y="4" width="22" height="40" rx="4"/>
+        <path d="M24 14v14M18 22l6 6 6-6"/>
+      </symbol>
+      <symbol id="i-book-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+        <path d="M24 13c-4-3-10-4-17-3v28c7-1 13 0 17 3M24 13c4-3 10-4 17-3v28c-7-1-13 0-17 3M24 13v28"/>
+      </symbol>
+      <symbol id="i-mail-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+        <rect x="5" y="10" width="38" height="28" rx="3"/>
+        <path d="M7 13l17 13 17-13"/>
+      </symbol>
+      <symbol id="i-chat-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+        <path d="M8 10h32a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H20l-9 7v-7H8a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z"/>
+        <path d="M15 20h18M15 26h11"/>
+      </symbol>
+      <symbol id="i-image-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+        <rect x="5" y="8" width="38" height="32" rx="3"/>
+        <circle cx="16" cy="18" r="3.5"/>
+        <path d="M5 34l11-10 9 8 6-5 12 10"/>
+      </symbol>
+      <symbol id="i-info-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+        <circle cx="24" cy="24" r="18"/>
+        <path d="M24 22v11"/>
+        <circle cx="24" cy="15" r="2.4" fill="currentColor" stroke="none"/>
+      </symbol>
+      <!-- 일구가 드나드는 집 (애니메이션 소품) -->
+      <symbol id="i-doghouse" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+        <path fill="var(--surface)" d="M9 21v21h30V21"/>
+        <path d="M4 24L24 6l20 18z" fill="var(--acc)"/>
+        <path d="M18 42v-8a6 6 0 0 1 12 0v8z" fill="currentColor"/>
+        <path d="M4 42h40"/>
+      </symbol>
+    <symbol id="i-globe" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="22" r="16" fill="var(--surface)"/><path d="M22 6c-9 9-9 23 0 32c9-9 9-23 0-32z" fill="var(--acc)" fill-opacity=".35"/><path d="M6 22h32M9 13.500h26M9 30.500h26"/><path d="M27 26l15 6-6.500 2.500L33 41z" fill="var(--acc)"/></symbol></defs></svg>
+<section id="screen-home" class="screen active">
+<div class="home-header">
+<div class="home-header-left"><div class="home-badge">FIRE SAFETY ASSISTANT</div><h1 class="home-title">예방업무 <span>어시스턴트</span></h1><div class="home-meta">견본 / 앱에는 아직 없는 화면</div></div>
+<div class="home-header-right"><p class="home-desc" id="desc"></p><button class="switch" id="switch" type="button" role="switch" aria-label="소방관용 화면"></button></div>
+</div>
+<div class="home-search-wrap"><div class="home-search-inner"><img class="stand" id="stand" src="그림/들기.png" alt=""><span class="home-search-icon"><svg class="ic-inline" aria-hidden="true"><use href="#i-search-sm"/></svg></span><input id="find" class="home-search-input" type="search" autocomplete="off" aria-label="메뉴 찾기"></div></div>
+<div class="menu-grid">
+<div class="menu-left" id="menu"></div>
+<div class="menu-right">
+<div class="reminder-panel" style="height:auto"><div class="reminder-panel-header"><span class="reminder-panel-title"><svg class="ic-inline a-amber" aria-hidden="true"><use href="#i-bell-sm"/></svg> <span id="bell"></span></span></div><div class="reminder-empty" id="bell-text"></div></div>
+</div>
+</div>
+</section>
+<section id="sub" class="screen">
+<div class="topbar"><button class="back-btn" id="back" type="button" aria-label="메뉴로">←</button><span class="tb-title" id="title"></span><select class="jump" id="jump" aria-label="다른 칸으로" hidden></select></div>
+<div id="view" style="display:contents"></div>
+</section>
+<script>
+const $ = (i) => document.getElementById(i);
+/* id, 아이콘, 색, 이름, 설명, 찾기용 다른 말 */
+const MENU = {
+citizen: [
+['alarm', 'i-bell', 'fire', '화재경보기가 잘못 울려요', '확인부터 복구까지 순서대로 따라 해요', '오작동 비화재보 자동화재탐지설비 수신기 감지기 발신기 경종 벨 사이렌 소리 경보 복구'],
+['report', 'i-clip', 'amber', '자체점검 실시결과 보고서 쓰는 법', '작성 예시를 보면서 한 칸씩 따라 써요', '작성 서류 점검표 서명'],
+['deadline', 'i-alarm', 'blue', '언제까지 내야 하나요?', '점검 결과, 고장 수리, 안전관리자 선임 기한', '날짜 제출 신고 불량 부적합'],
+['shop', 'i-exit', 'green', '우리 가게도 다중이용업소인가요?', '질문 몇 개에 답하면 바로 알려 줘요', '노래방 식당 카페 학원 고시원'],
+['helper', 'i-toolbox', 'amber', '안전관리보조자, 몇 명 필요한가요?', '세대수나 면적만 넣으면 돼요', '보조자 인원 아파트'],
+['what', 'i-ext', 'fire', '이 소방시설은 뭔가요?', '소화기, 감지기, 유도등을 쉬운 말로', '설비 스프링클러 소화전 완강기'],
+['building', 'i-plan', 'blue', '우리 건물 정보 보기', '주소로 면적, 층수, 사용승인일 찾기', '건축물대장 연면적']
+],
+officer: [
+['', 'i-ext', 'fire', '소방시설 탐색기', '건물 정보 입력 후 의무 설치 소방시설 도출', ''],
+['', 'i-exit', 'green', '다중이용업소 탐색기', '해당 여부 판정·설치 안전시설 확인', ''],
+['', 'i-alarm', 'blue', '법정기한 계산기', '자체점검·선임·부적합 조치기한 계산', '제출 신고'],
+['', 'i-clip', 'amber', '자체점검 가이드', '자체점검 대상 판정·보고서 작성·읽기 안내', ''],
+['', 'i-index', 'purple', '소방시설 도감', '소방시설별 개요·종류·구성·설치기준', ''],
+['', 'i-toolbox', 'amber', '유틸리티 도구함', '수용인원·소방안전관리보조자 선임인원 계산', '보조자'],
+['', 'i-plan', 'blue', '건축물대장 조회', '주소로 연면적·용도·층수·사용승인일 바로 확인', ''],
+['sites', 'i-globe', 'green', '참고 사이트', '홍보자료·소방교육·법령 등 업무에 쓰는 사이트', '일구의 화재예방 홍보 포스터 교육 세움터']
+]
+};
+const TEXT = {
+citizen: { desc: '우리 건물 소방 업무,<br>궁금한 것만 골라 보세요', find: '무엇이 궁금하세요? (예: 보고서, 노래방)', bell: '내 기한 알림', none: '계산한 기한을 여기에 모아 두고<br>날짜가 다가오면 알려 드려요.', img: '들기' },
+officer: { desc: '예방 실무를 스마트하게 해결하는<br>가장 직관적인 실무형 도우미', find: '기능 검색... (예: 보조자, 부적합, 점검)', bell: '제출기한 알림판', none: '법정기한 계산기에서 결과를 추가하거나<br>오른쪽 + 버튼으로<br>직접 알림을 등록할 수 있습니다.', img: '기본' }
+};
+let mode = 'citizen';
+const drawMenu = () => {
+const w = $('find').value.trim().split(/\s+/).filter(Boolean);
+$('menu').innerHTML = MENU[mode].map((m, i) => w.every((x) => m.slice(3).join(' ').includes(x)) ? '<button class="menu-card" type="button" data-go="' + m[0] + '"><div class="menu-icon ic-art"><svg class="ic a-' + m[2] + '" aria-hidden="true"><use href="#' + m[1] + '"/></svg></div><div class="menu-text"><div class="mt-num">0' + (i + 1) + '</div><div class="mt-title">' + m[3] + '</div><div class="mt-desc">' + m[4] + '</div></div></button>' : '').join('') || '<p class="none">찾는 메뉴가 없어요. 다른 말로 찾아보세요.</p>';
+};
+const setMode = (m) => {
+mode = document.documentElement.dataset.mode = m;
+const t = TEXT[m];
+$('desc').innerHTML = t.desc; $('find').placeholder = t.find; $('find').value = ''; $('bell').textContent = t.bell; $('bell-text').innerHTML = t.none; $('stand').src = '그림/' + t.img + '.png';
+$('switch').textContent = m === 'citizen' ? '관계인용' : '소방관용'; $('switch').setAttribute('aria-checked', m === 'officer');
+drawMenu();
+};
+$('switch').onclick = () => setMode(mode === 'citizen' ? 'officer' : 'citizen');
+$('find').oninput = drawMenu;
+$('menu').onclick = (e) => {
+const b = e.target.closest('[data-go]');
+if (!b) return;
+if (b.dataset.go) location.hash = b.dataset.go;
+else b.querySelector('.mt-desc').textContent = '소방관용은 지금 앱 화면 그대로 열려요. (견본에서는 안 열림)';
+};
+
+/* 보고서 쓰는 법: 앱의 보고서 안내를 쉬운 말로 옮긴 것 */
+const IMG = '../../image/inspection/';
+const STEP = [
+['쓰기 전에', '내가 직접 써도 되나요?', '', ['자동화재탐지설비나 간이스프링클러만 있는 <b>3급 건물</b>은 건물주나 관리자가 직접 점검하고 쓸 수 있어요.', '그 밖의 건물은 소방시설관리업체처럼 자격이 있는 사람이 점검하고 써요. 이때도 <b>관계인 서명</b>은 꼭 필요해요.', '건축물대장, 소방안전관리자 수첩, 화재보험 증권을 옆에 두면 편해요.'], '몇 급인지 모르면 관할 소방서에 물어보세요.'],
+['1쪽 ①', '점검 종류', 'page 1/page1-점검종류.png', ['직접 점검했다면 대부분 <b>작동점검</b>에 표시해요.', '최초점검은 소방시설을 새로 설치했을 때만 표시해요.']],
+['1쪽 ②', '건물 이름과 주소', 'page 1/page1-대상물설명.png', ['<b>명칭</b>: 건물 이름이나 상호를 써요.', '<b>대상물 구분</b>: 근린생활시설, 업무시설 같은 건물 용도를 써요.', '<b>소재지</b>: 건물 주소를 써요.'], '용도가 헷갈리면 작년 보고서를 보거나 소방서에 물어보세요. 건축물대장과 다를 수 있어요.'],
+['1쪽 ③', '점검한 날짜', 'page 1/page1-점검기간.png', ['점검을 시작한 날과 끝낸 날을 써요.', '<b>총 점검일수</b>는 실제로 점검한 날만 세요. 하루에 끝냈으면 1일이에요.']],
+['1쪽 ④', '점검한 사람', 'page 1/page1-점검자.png', ['건물주나 관리자가 직접 했다면 <b>관계인</b>에 표시하고 이름과 전화번호를 써요.', '전자우편 송달에 동의하면 소방서 안내문을 우편 대신 이메일로 받아요.']],
+['1쪽 ⑤', '함께 점검한 사람', 'page 1/page1-점검인력.png', ['점검에 참여한 사람을 모두 써요.', '직접 점검할 때는 <b>주된 점검인력 1명과 보조 점검인력 2명</b>이 기본이에요.', '자격증이 있으면 자격번호도 써요.']],
+['1쪽 ⑥', '제출 날짜와 서명', 'page 1/page1-날짜서명.png', ['소방서에 내는 날짜를 쓰고 <b>관계인이 서명</b>해요.', '소방안전관리자 서명으로는 대신할 수 없어요.'], '가장 많이 빠뜨리기 쉬운 칸이에요. 내기 전에 한 번 더 보세요.'],
+['2쪽 ①', '대표자와 소방안전관리자', 'page 2/page2-관계인정보.png', ['<b>대표자</b>: 소유자(건물주), 관리자(관리소장), 점유자(세입자) 중에 골라요.', '<b>소방안전관리등급</b>: 건물의 급수예요. 직접 점검하는 건물은 보통 3급이에요.', '<b>최근 교육이수일</b>: 안전관리자가 마지막으로 실무교육을 받은 날이에요.']],
+['2쪽 ②', '소방계획서, 교육, 화재보험', 'page 2/page2-대상물정보.png', ['소방계획서를 썼는지, 작년에 점검과 교육, 훈련을 했는지 표시해요.', '화재보험에 들었으면 증권을 보고 보험사, 기간, 금액을 써요.'], '안 했는데 했다고 쓰면 안 돼요. 한 그대로 쓰세요.'],
+['2쪽 ③', '건물 안 다중이용업소', 'page 2/page2-다중이용업소.png', ['노래방, 고시원처럼 다중이용업소가 있으면 표시하고 몇 곳인지 써요.', '한 곳도 없으면 <b>해당없음</b>에 표시해요.'], '식당이나 카페는 면적과 층에 따라 달라요. <a href="#shop">다중이용업소인지 확인하기</a>'],
+['2쪽 ④', '건물 크기와 구조', 'page 2/page2-건축물정보01.png', ['건축물대장을 보고 그대로 옮겨 써요.', '아파트가 아니면 세대수는 비워 둬요.'], '<a href="#building">우리 건물 정보 보기</a>에서 찾을 수 있어요.'],
+['2쪽 ⑤', '지붕, 계단, 승강기, 주차장', 'page 2/page2-건축물정보02.png', ['지붕이 평평한 콘크리트면 <b>슬래브</b>예요.', '계단과 승강기는 종류를 고르고 개수를 써요. 보통 타는 엘리베이터는 <b>승용</b>이에요.', '주차장은 있는 곳에만 표시해요.']],
+['3쪽', '소방시설과 점검 결과', 'page 3/page3-full.png', ['우리 건물에 <b>있는 시설에만</b> 표시해요.', '점검 결과는 정상이면 <b>○</b>, 고장이면 <b>×</b>, 해당 없으면 <b>/</b>로 써요.', '아래쪽 표는 다중이용업소가 있을 때 써요.'], '이름이 낯설면 <a href="#what">이 소방시설은 뭔가요?</a>에서 찾아보세요.'],
+['4~8쪽', '시설별 자세한 내용', '소화기구.png', ['3쪽에서 표시한 시설만 찾아서 써요.', '어디에 있는지, 몇 개인지, 어떤 종류인지 쓰면 돼요. 그림은 소화기 칸이에요.'], '층마다 센 개수를 더해서 합계와 맞는지 확인하세요.'],
+['내기 전에', '마지막으로 확인해요', '', ['관계인 서명을 했나요?', '× 표시가 있으면 <b>이행계획서</b>도 같이 내요. 언제까지 고칠지 쓰는 서류예요.', '업체가 점검했다면 <b>점검인력 배치확인서</b>를 붙여요. 업체가 대신 내면 위임장도 필요해요.', '점검이 끝난 날부터 <b>15일 안에</b> 내요. 주말과 공휴일은 빼고 세요.'], '<a href="#deadline">정확한 날짜 계산하기</a>']
+];
+/* 화재경보기 오작동: [순서, 제목, 사진 자리 설명, 할 일, 도움말, 꼭 지킬 것]. 사진이 오면 세 번째 칸 자리에 넣기 */
+const ALARM = [
+['1단계', '먼저 진짜 불인지 확인해요', '수신기 앞면 전체 (불이 들어온 구역이 보이게)', ['확인하기 전까지는 <b>진짜 불이라고 생각</b>하세요.', '수신기(벽에 붙은 화재경보 기계)에서 <b>빨간불이 들어온 구역</b>을 보세요.', '그 구역에 직접 가서 연기, 불꽃, 타는 냄새가 있는지 확인하세요.'], '', '연기나 불이 보이면 바로 사람들과 대피하고 <b>119에 신고</b>하세요. 확인하러 가기 위험해도 마찬가지예요.'],
+['2단계', '불이 아니면 소리를 멈춰요', '경종 정지 버튼을 가까이에서', ['<b>불이 아닌 것을 확인한 다음에만</b> 누르세요.', '수신기에서 <b>경종 정지</b> 버튼을 찾아 누르세요. 회사에 따라 <b>주경종</b>, <b>지구경종</b>으로 나뉘어 있어요.', '건물 안 사람들에게 불이 아니라고 알려 주세요.'], '119에 자동으로 신고되는 건물(자동화재속보설비)은 이미 신고가 갔을 수 있어요. <b>119에 전화해 오작동이라고 알려 주세요.</b>'],
+['3단계', '왜 울렸는지 찾아요', '불이 들어온 감지기와 눌린 발신기', ['<b>감지기 주변</b>: 요리 연기, 수증기, 먼지, 담배 연기가 있었는지 보세요. 울린 감지기에는 보통 작은 불이 켜져 있어요.', '<b>천장</b>: 물이 새거나 습기가 찼는지 보세요.', '<b>발신기</b>(벽에 있는 빨간 비상 버튼): 누가 눌렀는지 보세요.'], '원인을 찾았으면 환기하거나 치워 주세요. 물이 새면 감지기를 만지지 말고 업체를 부르세요.'],
+['4단계', '복구 버튼을 눌러요', '복구 버튼을 가까이에서', ['발신기가 눌려 있으면 <b>그것부터 원래대로</b> 돌려놓으세요.', '수신기에서 <b>복구</b> 버튼을 누르세요.', '빨간불이 꺼지고 다시 울리지 않으면 복구된 거예요.'], '원인이 남아 있으면 복구해도 다시 울려요.'],
+['5단계', '또 울리면 업체를 불러요', '', ['원인이 안 보이거나 자꾸 울리면 <b>감지기나 전선 고장</b>일 수 있어요.', '소방시설 점검 업체에 연락해 고치세요.', '언제, 몇 번 구역이 울렸는지 적어 두면 빨리 고칠 수 있어요.'], '다시 울렸을 때도 1단계부터 확인하세요. 이번에는 진짜 불일 수 있어요.'],
+['6단계', '버튼을 모두 원래대로 돌려놔요', '스위치 주의등을 가까이에서', ['멈춰 둔 <b>경종 정지 버튼을 다시</b> 눌러 원래대로 돌려놓으세요.', '<b>스위치 주의</b> 불이 꺼졌는지 확인하세요. 깜빡이면 아직 꺼 둔 버튼이 있다는 뜻이에요.'], '', '시끄럽다고 경보를 꺼 두면 안 돼요. 진짜 불이 났을 때 아무도 모르고, <b>처벌받을 수도 있어요.</b>']
+];
+const GUIDE = { report: ['보고서 쓰는 법', STEP, '다음 칸'], alarm: ['잘못 울릴 때', ALARM, '다음 단계'] };
+let step = 0, guide = '';
+const drawStep = () => {
+const LIST = GUIDE[guide][1], isAlarm = guide === 'alarm';
+const [w, t, pic, a, tip, warn] = LIST[step], img = isAlarm ? '' : pic, last = step === LIST.length - 1, src = img && encodeURI(IMG + img);
+$('view').innerHTML = '<div class="body" id="body"><div><div class="bar"><i style="width:' + (step + 1) / LIST.length * 100 + '%"></i></div><p class="where">' + w + '</p><h2 class="lead">' + t + '</h2>'
++ (img ? '<div class="sheet" tabindex="0"><img class="paper" src="' + src + '" alt="' + t + ' 작성 예시"></div><a class="zoom" href="' + src + '" target="_blank">그림 크게 보기</a><span class="swipe"> · 옆으로 밀어서 볼 수 있어요</span>' : '')
++ (warn ? '<div class="tip warn">' + warn + '</div>' : '')
++ (isAlarm && pic ? '<div class="photo"><svg aria-hidden="true"><use href="#i-image-sm"/></svg><b>사진 넣을 자리</b><span>' + pic + '</span></div>' : '')
++ '<ul>' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>' + (tip ? '<div class="tip">' + tip + '</div>' : '') + '</div></div>'
++ '<div class="nav"><button type="button" id="prev"' + (step ? '' : ' disabled') + '>이전</button><button type="button" class="main" id="next">' + (last ? '다 봤어요' : GUIDE[guide][2]) + '</button></div>';
+$('jump').value = step;
+$('prev').onclick = () => { step--; drawStep(); };
+$('next').onclick = () => { if (last) { step = 0; location.hash = ''; } else { step++; drawStep(); } };
+};
+/* 경보는 급할 때 보니까 늘 1단계부터. 보고서는 같은 안내를 다시 열면 보던 칸부터 */
+let reportStep = 0;
+const openGuide = (id) => {
+if (guide === 'report') reportStep = step;
+guide = id; step = id === 'report' ? reportStep : 0;
+$('jump').innerHTML = GUIDE[id][1].map((s, i) => '<option value="' + i + '">' + s[0] + ' ' + s[1] + '</option>').join('');
+drawStep();
+};
+$('jump').onchange = (e) => { step = Number(e.target.value); drawStep(); };
+
+const BUILD = [['건물 이름', '일구빌딩', ''], ['용도', '근린생활시설', '식당, 가게, 학원처럼 생활에 가까운 시설'], ['연면적', '816.96㎡', '모든 층의 바닥면적을 더한 넓이'], ['층수', '지상 5층, 지하 1층', ''], ['사용승인일', '2016년 1월 13일', '건물을 써도 된다고 허가받은 날. 매년 점검하는 달을 정하는 기준']];
+const SITES = [['메인-견본.html', '일구의 화재예방', '홍보자료 받기, 소방교육 일정'], ['https://www.law.go.kr', '국가법령정보센터', '소방 법령과 화재안전기준 찾기'], ['https://www.nfa.go.kr', '소방청', '공지와 정책 자료'], ['https://www.kfsi.or.kr', '한국소방안전원', '소방안전관리자 교육과 자격'], ['https://www.eais.go.kr', '세움터', '건축물대장 발급']];
+const route = () => {
+const id = decodeURIComponent(location.hash.slice(1)), own = id === 'sites' ? 'officer' : 'citizen', m = id && MENU[own].find((x) => x[0] === id);
+$('screen-home').classList.toggle('active', !m);
+$('sub').classList.toggle('active', !!m);
+$('jump').hidden = !GUIDE[id];
+$('view').innerHTML = '';
+if (!m) return;
+if (mode !== own) setMode(own);
+$('title').textContent = GUIDE[id] ? GUIDE[id][0] : m[3];
+if (GUIDE[id]) openGuide(id);
+else if (id === 'sites') $('view').innerHTML = '<div class="body"><div>' + SITES.map(([u, n, d], i) => '<a class="go-site" href="' + u + '"' + (i ? ' target="_blank" rel="noopener"' : '') + '>' + (i ? '' : '<img src="그림/경례.png" alt="">') + '<span><b>' + n + '</b><small>' + d + '</small></span></a>').join('') + '</div></div>';
+else if (id === 'building') $('view').innerHTML = '<div class="body"><div><h2 class="lead">주소만 넣으면 이렇게 나와요</h2><p>아래는 예시예요. 앱에 넣을 때 지금 있는 건축물대장 조회를 연결해요.</p><dl class="info">' + BUILD.map(([a, b, c]) => '<div><dt>' + a + '</dt><dd>' + b + (c ? '<small>' + c + '</small>' : '') + '</dd></div>').join('') + '</dl></div></div>';
+else $('view').innerHTML = '<iframe title="' + m[3] + '" src="우리건물-견본.html?only=' + id + '"></iframe>';
+scrollTo(0, 0);
+};
+$('back').onclick = () => { location.hash = ''; };
+addEventListener('hashchange', route);
+setMode('citizen');
+route();
+</script>
+</body>
+</html>

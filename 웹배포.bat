@@ -34,7 +34,7 @@ where node > nul 2>&1
 if %errorlevel% neq 0 (
     echo  [WARN] node not found - syntax check skipped
 ) else (
-    for %%F in (app.js sw.js facilities.js facilities-data.js facilities-data-v2.js layout-learn.js) do (
+    for %%F in (app.js citizen.js sw.js facilities.js facilities-data.js facilities-data-v2.js layout-learn.js) do (
         if exist %%F (
             node --check %%F
             if errorlevel 1 (
@@ -98,6 +98,10 @@ copy /Y styles.css   docs\styles.css   > nul  &  copy /Y styles.css   www\styles
 copy /Y app.js       docs\app.js       > nul  &  copy /Y app.js       www\app.js       > nul
 copy /Y manifest.json docs\manifest.json > nul &  copy /Y manifest.json www\manifest.json > nul
 copy /Y sw.js        docs\sw.js        > nul  &  copy /Y sw.js        www\sw.js        > nul
+copy /Y citizen.js   docs\citizen.js   > nul  &  copy /Y citizen.js   www\citizen.js   > nul
+copy /Y manifest-citizen.json docs\manifest-citizen.json > nul & copy /Y manifest-citizen.json www\manifest-citizen.json > nul
+if exist ilgu xcopy /Y /E /I ilgu docs\ilgu > nul
+if exist ilgu xcopy /Y /E /I ilgu www\ilgu  > nul
 if exist icon-192.png      copy /Y icon-192.png       docs\icon-192.png       > nul  &  copy /Y icon-192.png       www\icon-192.png       > nul
 if exist icon-512.png      copy /Y icon-512.png       docs\icon-512.png       > nul  &  copy /Y icon-512.png       www\icon-512.png       > nul
 if exist facilities.js     copy /Y facilities.js       docs\facilities.js      > nul  &  copy /Y facilities.js       www\facilities.js      > nul

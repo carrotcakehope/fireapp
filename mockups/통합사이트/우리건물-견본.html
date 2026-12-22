@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 건물 견본</title>
+<link rel="stylesheet" href="공통.css">
+<style>
+h1{margin:0;font-size:25px;line-height:1.3}
+h2{margin:0;font-size:22px;line-height:1.35}
+h3{margin:0;font-size:18px;line-height:1.4}
+p{margin:0}
+.sub{color:var(--sub)}
+main{padding-top:28px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.top img{display:block;margin-bottom:-6px}
+.ask{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink);columns:2;column-gap:40px}
+.ask a{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);text-decoration:none;font-weight:500;break-inside:avoid}
+.ask a:hover{text-decoration:underline;text-underline-offset:4px}
+section{padding-top:56px;scroll-margin-top:-24px}
+.box{border-top:2px solid var(--ink);margin-top:12px;padding-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:start}
+.q{font-size:19px;font-weight:700;line-height:1.45}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opts button{min-height:48px;padding:9px 14px;border:1px solid #8a8a8a;background:#fff;text-align:left;line-height:1.4}
+.opts button:hover{border-color:var(--ink);background:#f7f7f7}
+.opts small{display:block;color:var(--sub);font-size:14px}
+.line{min-height:44px;padding:0 14px;border:1px solid #8a8a8a;background:#fff;margin:12px 8px 0 0}
+.path{list-style:none;margin:0;padding:0;font-size:15px}
+.path li{padding:9px 0;border-bottom:1px solid var(--line)}
+.path b{display:block}
+.ans{border:2px solid var(--ink);padding:16px 18px}
+.ans strong{display:block;font-size:22px;line-height:1.35;margin-bottom:4px}
+.ans strong+p+p,.ans p+strong{margin-top:12px}
+.check{margin-top:12px;font-size:14px;color:var(--sub)}
+.tabs{display:flex;flex-wrap:wrap;gap:0 22px;border-bottom:1px solid var(--line);margin-top:8px}
+.tabs button{min-height:46px;padding:0;border:0;border-bottom:3px solid transparent;background:none}
+.tabs [aria-pressed=true]{font-weight:700;border-color:var(--red)}
+.tabs+.box{border-top:0;margin-top:0}
+.field{display:grid;gap:4px;font-weight:500;margin-bottom:14px}
+.field small{font-weight:400;color:var(--sub);font-size:14px}
+input[type=date],input[type=number],input[type=search],select{width:100%;min-height:46px;padding:0 12px;border:1px solid #8a8a8a;background:#fff;font-size:16px}
+.doc{margin:14px 0 0;padding-left:20px}
+.doc li{padding:2px 0}
+dl{margin:12px 0 0;border-top:2px solid var(--ink)}
+dl div{display:grid;grid-template-columns:210px minmax(0,1fr);gap:2px 24px;padding:13px 4px;border-bottom:1px solid var(--line)}
+dt{font-weight:700}
+dd{margin:0}
+dd span{display:block;color:var(--sub);font-size:15px}
+.checks label{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.checks input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--red)}
+@media(max-width:760px){
+.ask{columns:1}
+.box{grid-template-columns:minmax(0,1fr)}
+dl div{grid-template-columns:minmax(0,1fr)}
+section{padding-top:44px}
+}
+/* ?only=이름 : 관계인용 화면 안에서 한 가지만 보여줄 때 */
+.only{--ink:#0c1c30;--sub:#45665a;--line:#b5d0c5;--red:#2c8464;background:none}
+.only body{background:none}
+.only :is(.site,.top,.ask,.end,section>h2){display:none}
+.only main{padding-top:16px;padding-bottom:32px}
+.only section{padding-top:0}
+.only .box{border-top:0;margin-top:0;padding-top:4px}
+.only .tabs+.box{padding-top:16px}
+.only :is(.ans,.opts button,.line,input,select){border-radius:12px}
+.only .ans{border-color:var(--red);background:#fff}
+</style>
+</head>
+<body>
+<div class="site"><div class="wrap">
+<a class="logo" href="메인-견본.html"><img class="px" src="그림/기본.png" width="44" height="44" alt="">일구의 화재예방</a>
+<nav aria-label="주 메뉴"><a href="메인-견본.html#edu">소방교육</a><a href="교육일정-견본.html">교육 일정</a><a href="우리건물-견본.html" aria-current="page">우리 건물</a><a href="메인-견본.html#promo">홍보자료</a><a href="소방게임-견본.html">게임</a><a href="메인-견본.html#officer">소방관용</a></nav>
+</div></div>
+<main class="wrap">
+<div class="top"><div><h1>우리 건물</h1><p class="sub">건물주, 업주, 소방안전관리자가 자주 묻는 것부터 모았어요.</p></div><img class="px" src="그림/들기.png" width="112" height="112" alt="손으로 안내하는 일구"></div>
+<ul class="ask">
+<li><a href="#inspect">우리 건물은 어떤 점검을 받아요?<b aria-hidden="true">↓</b></a></li>
+<li><a href="#deadline">언제까지 내야 해요?<b aria-hidden="true">↓</b></a></li>
+<li><a href="#shop">우리 가게도 다중이용업소예요?<b aria-hidden="true">↓</b></a></li>
+<li><a href="#helper">안전관리보조자는 몇 명이에요?<b aria-hidden="true">↓</b></a></li>
+<li><a href="#what">이 설비는 뭐예요?<b aria-hidden="true">↓</b></a></li>
+<li><a href="#self">평소에 뭘 확인해요?<b aria-hidden="true">↓</b></a></li>
+</ul>
+
+<section id="inspect"><h2>우리 건물은 어떤 점검을 받아요?</h2><div class="box" id="w-inspect"></div></section>
+
+<section id="deadline"><h2>언제까지 내야 해요?</h2><div class="tabs" id="d-tabs"></div>
+<div class="box"><div id="d-form"></div><div id="d-out" aria-live="polite"></div></div></section>
+
+<section id="shop"><h2>우리 가게도 다중이용업소예요?</h2><div class="box" id="w-shop"></div></section>
+
+<section id="helper"><h2>안전관리보조자는 몇 명이에요?</h2>
+<div class="box"><div>
+<label class="field" for="h-type">건물 종류<select id="h-type"><option value="apt">아파트</option><option value="care">기숙사, 병원, 어린이집·요양시설, 수련시설, 숙박시설</option><option value="etc">그 밖의 건물</option></select></label>
+<label class="field" for="h-num"><span id="h-label"></span><input id="h-num" type="number" min="0" inputmode="numeric"></label>
+</div><div id="h-out" aria-live="polite"></div></div></section>
+
+<section id="what"><h2>이 설비는 뭐예요?</h2>
+<input id="f-find" type="search" placeholder="예: 소화기, 비상구 불빛, 천장" aria-label="설비 찾기" style="margin-top:12px">
+<dl id="f-list"></dl></section>
+
+<section id="self"><h2>평소에 뭘 확인해요?</h2><div class="tabs" id="s-tabs"></div><div class="checks" id="s-list"></div><p class="check" id="s-count" aria-live="polite"></p></section>
+</main>
+<footer class="end"><div class="wrap"><strong>불이 나면 대피 먼저, 신고는 119</strong><br>개인이 만든 견본이며 소방기관 공식 사이트가 아닙니다. 결과는 참고용이고, 정확한 내용은 관할 소방서에 확인하세요. 기준일 2026년 12월 22일.</div></footer>
+<script>
+{
+const only = new URLSearchParams(location.search).get('only');
+if (only && document.getElementById(only)) {
+document.documentElement.classList.add('only');
+for (const s of document.querySelectorAll('section')) s.hidden = s.id !== only;
+}
+const $ = (i) => document.getElementById(i);
+const ASK = '<p class="check">참고용 결과예요. 서류를 내거나 계약하기 전에 관할 소방서에 확인하세요.</p>';
+
+/* 질문 따라가기: 앱의 판독기와 같은 순서와 기준 */
+function wizard(id, nodes, show) {
+const el = $(id);
+let path = [], cur = 'start';
+const draw = (focus) => {
+const done = typeof cur === 'object', n = nodes[cur];
+el.innerHTML = '<div>' + (done ? show.html(cur) : '<p class="q" tabindex="-1">' + n.q + '</p>' + (n.h ? '<p class="sub">' + n.h + '</p>' : '') + '<div class="opts">' + n.o.map(([t, , s], i) => '<button type="button" data-i="' + i + '">' + t + (s ? '<small>' + s + '</small>' : '') + '</button>').join('') + '</div>')
++ (path.length ? '<button type="button" class="line" data-back>이전으로</button><button type="button" class="line" data-reset>처음부터</button>' : '') + '</div><div>'
++ (path.length ? '<ul class="path">' + path.map((p) => '<li>' + nodes[p[0]].q + '<b>' + p[1] + '</b></li>').join('') + '</ul>' : '<p class="sub">' + show.intro + '</p>') + '</div>';
+if (done && show.after) show.after(cur);
+if (focus) (el.querySelector('.q, .ans'))?.focus({ preventScroll: true });
+};
+el.onclick = (e) => {
+const b = e.target.closest('button');
+if (!b) return;
+if (b.dataset.i) { const o = nodes[cur].o[b.dataset.i]; path.push([cur, o[0]]); cur = o[1]; }
+else if ('back' in b.dataset) cur = path.pop()[0];
+else if ('reset' in b.dataset) { path = []; cur = 'start'; }
+else return;
+draw(true);
+};
+draw();
+}
+
+/* 1. 자체점검 */
+const FULL = (why) => ({ r: 'comprehensive', why }), PART = 'part';
+const inspect = {
+start: { q: '스프링클러가 있나요?', h: '주차장에만 있어도 "예"예요.', o: [['예', FULL('스프링클러설비가 있는 건물이에요.')], ['아니요', 'multi']] },
+multi: { q: '건물 안에 다중이용업소가 있나요?', h: '노래방, 고시원, 유흥주점 같은 곳이 하나라도 있으면 "예"예요.', o: [['예', 'type'], ['아니요', 'rest']] },
+type: { q: '어떤 업종인가요?', o: [['단란주점, 유흥주점', 'area'], ['영화관, 비디오물감상실, 복합영상물제공업', 'area', '비디오물소극장업은 빼고요'], ['노래연습장', 'area'], ['산후조리원', 'area'], ['고시원', 'area'], ['안마시술소', 'area'], ['그 밖의 업종', PART, '실내사격장, 스크린골프장 등']] },
+rest: { q: '다음 중 해당하는 것이 있나요?', o: [['물분무등소화설비가 있어요', 'spray', '이산화탄소, 할론, 포, 분말 같은 약제를 쓰는 설비'], ['터널이에요', 'tunnel'], ['공공기관이에요', 'pub'], ['없어요', PART]] },
+tunnel: { q: '제연설비가 있나요?', o: [['예', FULL('제연설비가 있는 터널이에요.')], ['아니요', PART]] },
+spray: { q: '연면적이 5,000㎡ 이상인가요?', h: '호스릴 방식만 있는 경우와 위험물 제조소등은 "아니요"예요.', o: [['예', FULL('물분무등소화설비가 있고 연면적이 5,000㎡ 이상이에요.')], ['아니요', PART]] },
+area: { q: '건물 연면적이 2,000㎡ 이상인가요?', h: '가게 면적이 아니라 건물 전체 면적이에요.', o: [['예', FULL('해당 업종이 있고 건물 연면적이 2,000㎡ 이상이에요.')], ['아니요', PART]] },
+pub: { q: '연면적이 1,000㎡ 이상인가요?', h: '소방대가 근무하는 공공기관은 "아니요"예요.', o: [['예', 'pubfac'], ['아니요', PART]] },
+pubfac: { q: '옥내소화전이나 자동화재탐지설비가 있나요?', o: [['예', FULL('연면적 1,000㎡ 이상 공공기관이고 해당 설비가 있어요.')], ['아니요', PART]] },
+part: { q: '자동화재탐지설비나 간이스프링클러가 있나요?', h: '천장에 감지기가 있고 1층이나 관리실에 수신기가 있으면 자동화재탐지설비예요.', o: [['예', { r: 'operational', why: '자동화재탐지설비나 간이스프링클러설비가 있는 건물이에요.' }], ['아니요', { r: 'notInspection', why: '' }]] }
+};
+wizard('w-inspect', inspect, {
+intro: '질문 몇 개에 답하면 종합점검인지 작동점검인지 알려 드려요. 사용승인 월을 고르면 점검하는 달도 나와요.',
+html: (c) => {
+if (c.r === 'notInspection') return '<div class="ans" tabindex="-1"><strong>자체점검 대상이 아닐 수 있어요</strong><p>옥내소화전 같은 다른 소방시설이 있으면 대상일 수 있으니 소방서에 꼭 확인하세요.</p></div>' + ASK;
+const full = c.r === 'comprehensive';
+return '<div class="ans" tabindex="-1"><strong>' + (full ? '종합점검과 작동점검을 받아요' : '작동점검을 받아요') + '</strong><p>' + c.why + '</p><p>' + (full ? '종합점검은 소방시설관리업체나 자격을 갖춘 소방안전관리자가 해요.' : '자동화재탐지설비나 간이스프링클러만 있는 3급 건물은 관계인이 직접 할 수 있어요. 2급 이상은 소방시설관리업체 등 자격이 있어야 해요.') + '</p></div>'
++ '<label class="field" for="i-month" style="margin-top:16px">건물 사용승인을 받은 달<select id="i-month"><option value="">고르세요</option>' + Array.from({ length: 12 }, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + '월</option>').join('') + '</select><small>건축물대장에 적힌 사용승인일을 보세요.</small></label><p id="i-when" aria-live="polite"></p>'
++ '<p class="check">새로 지은 건물, 학교, 특급 대상은 시기나 횟수가 달라요.</p>' + ASK;
+},
+after: (c) => {
+if (!$('i-month')) return;
+$('i-month').onchange = (e) => {
+const m = Number(e.target.value);
+$('i-when').innerHTML = !m ? '' : c.r === 'comprehensive' ? '<b>매년 ' + m + '월</b>에 종합점검, 그로부터 6개월이 되는 <b>' + ((m + 5) % 12 + 1) + '월</b>에 작동점검을 해요.' : '<b>매년 ' + m + '월 말일까지</b> 작동점검을 해요.';
+};
+}
+});
+
+/* 2. 기한 계산: 앱의 법정기한 계산기와 같은 방식 */
+const HOL = new Set(['2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18', '2026-03-01', '2026-03-02', '2026-05-01', '2026-05-05', '2026-05-24', '2026-05-25', '2026-06-03', '2026-06-06', '2026-07-17', '2026-08-15', '2026-08-17', '2026-09-24', '2026-09-25', '2026-09-26', '2026-10-03', '2026-10-05', '2026-10-09', '2026-12-25',
+'2027-01-01', '2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09', '2027-03-01', '2027-05-01', '2027-05-03', '2027-05-05', '2027-05-13', '2027-06-06', '2027-07-17', '2027-07-19', '2027-08-15', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-03', '2027-10-04', '2027-10-09', '2027-10-11', '2027-12-25', '2027-12-27']);
+const key = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const rest = (d) => d.getDay() % 6 === 0 || HOL.has(key(d));
+const work = (d, n) => { while (n) { d = plus(d, 1); if (!rest(d)) n--; } return d; };
+const next = (d) => { while (rest(d)) d = plus(d, 1); return d; };
+const say = (d) => d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + '일월화수목금토'[d.getDay()] + ')';
+const calc = {
+report: (a) => [work(a, 15)],
+fix: (a, days) => { const end = plus(a, days - 1); return [end, work(end, 10)]; },
+appoint: (a, b) => { const end = plus(a, 30); return [end, next(plus(b || end, 14))]; }
+};
+window.ourBuilding = { calc, key, parse, inspect };
+const field = (id, t, s, v) => '<label class="field" for="' + id + '">' + t + '<input type="date" id="' + id + '" value="' + (v || '') + '" min="2026-01-01" max="2027-12-31">' + (s ? '<small>' + s + '</small>' : '') + '</label>';
+const docs = (t, a) => '<h3 style="margin-top:18px">' + t + '</h3><ul class="doc">' + a.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
+const DUE = {
+'점검 결과 내기': {
+form: () => field('d-a', '점검이 끝난 날', '', key(new Date())) + docs('낼 서류', ['자체점검 실시결과 보고서(관계인 서명)', '업체에 맡겼다면 점검인력 배치확인서, 업체가 대신 내면 위임장', '고칠 곳이 나왔다면 이행계획서']),
+out: () => { const [d] = calc.report(parse($('d-a').value)); return [d, '<strong>' + say(d) + '까지</strong><p>소방서에 점검 결과를 내세요. 점검 다음 날부터 주말과 공휴일을 빼고 15일이에요.</p>']; }
+},
+'고장 난 곳 고치기': {
+form: () => field('d-a', '점검 결과를 낸 날', '', key(new Date())) + '<label class="field" for="d-kind">무엇을 하나요?<select id="d-kind"><option value="10">수리하거나 정비해요 (10일)</option><option value="20">철거하고 새로 바꿔요 (20일)</option></select><small>감지기 불량이나 유도등 불량은 보통 10일, 수신기나 펌프 교체는 20일이에요. 애매하면 소방서와 먼저 상의하세요.</small></label>',
+out: () => { const n = Number($('d-kind').value), [a, b] = calc.fix(parse($('d-a').value), n); return [b, '<strong>' + say(a) + '까지 고치기</strong><p>결과를 낸 날부터 ' + n + '일 안이에요.</p><strong>' + say(b) + '까지 완료 알리기</strong><p>위 날짜에 고쳤을 때 기준이에요. 주말과 공휴일을 빼고 10일이라, 더 일찍 고치면 기한도 빨라져요.</p>']; }
+},
+'소방안전관리자 새로 뽑기': {
+form: () => field('d-a', '전 관리자가 그만둔 날', '', key(new Date())) + field('d-b', '새 관리자를 선임한 날', '정해졌으면 넣어 주세요. 신고 기한은 이 날부터 세요.') + docs('낼 서류', ['소방안전관리자 선임신고서(관계인 서명)', '소방안전관리자 자격증 사본', '업체에 맡겼다면 대행 계약서 사본과 감독 증명서류, 업체가 대신 내면 위임장']) + '<p class="check">소방안전관리보조자도 기한이 같아요.</p>',
+out: () => {
+const a = parse($('d-a').value), b = $('d-b').value ? parse($('d-b').value) : null;
+if (b && b < a) return [a, '<p>선임한 날이 그만둔 날보다 빨라요. 날짜를 확인해 주세요.</p>'];
+const [x, y] = calc.appoint(a, b);
+return [y, '<strong>' + say(x) + '까지 선임</strong><p>' + (b && b > x ? '선임한 날이 기한을 넘었어요. 소방서에 바로 문의하세요.' : '그만둔 날부터 30일 안이에요.') + '</p><strong>' + say(y) + '까지 신고</strong><p>' + (b ? '선임한 날부터 14일 안이에요.' : '기한 마지막 날에 선임했을 때 기준이에요. 더 일찍 뽑으면 신고 기한도 빨라져요.') + '</p>'];
+}
+}
+};
+const tabs = (id, names, show) => {
+$(id).innerHTML = names.map((n) => '<button type="button">' + n + '</button>').join('');
+const pick = (b) => { for (const x of $(id).children) x.setAttribute('aria-pressed', x === b); show(b.textContent); };
+$(id).onclick = (e) => { if (e.target.tagName === 'BUTTON') pick(e.target); };
+pick($(id).children[0]);
+};
+let due;
+const drawDue = () => {
+const v = $('d-a').value;
+if (!v) { $('d-out').innerHTML = '<p class="sub">날짜를 넣으면 기한이 나와요.</p>'; return; }
+const [last, h] = DUE[due].out();
+$('d-out').innerHTML = '<div class="ans">' + h + '</div>' + (last.getFullYear() > 2027 || parse(v).getFullYear() < 2026 ? '<p class="check"><b>2026년과 2027년 공휴일만 들어 있어요. 이 날짜는 공휴일이 빠졌을 수 있어요.</b></p>' : '') + ASK;
+};
+tabs('d-tabs', Object.keys(DUE), (n) => { due = n; $('d-form').innerHTML = DUE[n].form(); drawDue(); });
+$('d-form').addEventListener('input', drawDue);
+
+/* 3. 다중이용업소 */
+const Y = (type, why) => ({ r: 'yes', type, why }), N = (why) => ({ r: 'no', why });
+const FOOD = '음식점, 카페, 제과점', KIT = '공유주방', GAME = 'PC방, 오락실';
+const floorQ = (id, type, sub) => ({
+[id + '_complex']: { q: '가게가 두 층이고 안쪽 계단으로 이어져 있나요?', h: '손님이 가게 안 계단으로 위아래 층을 오가는 구조예요.', o: [['예', Y(type, '안쪽 계단으로 이어진 두 층짜리 가게는 층이나 출입구와 상관없이 해당돼요.')], ['아니요', id + '_floor']] },
+[id + '_floor']: { q: '가게가 1층이거나 바깥 땅과 바로 닿는 층에 있나요?', h: sub, o: [['예', id + '_entrance'], ['아니요', Y(type, '바깥 땅과 바로 닿는 층이 아니에요.')]] },
+[id + '_entrance']: { q: '주 출입구가 바깥으로 바로 나 있나요?', h: '건물 복도나 로비를 거치지 않고 바로 밖으로 나가는 문이에요.', o: [['예', N('바깥 땅과 닿는 층이고 주 출입구가 밖으로 바로 나 있어요.')], ['아니요', Y(type, '주 출입구가 바깥으로 바로 이어지지 않아요.')]] }
+});
+const areaQ = (id, type) => ({
+[id + '_basement']: { q: '가게가 지하에 있나요?', o: [['예', id + '_area_b'], ['아니요', id + '_area_g']] },
+[id + '_area_b']: { q: '가게 바닥면적이 66㎡(약 20평) 이상인가요?', o: [['예', Y(type, '지하에 있고 66㎡ 이상이에요.')], ['아니요', N('지하에 있지만 66㎡보다 작아요.')]] },
+[id + '_area_g']: { q: '가게 바닥면적이 100㎡(약 30평) 이상인가요?', o: [['예', id + '_complex'], ['아니요', N('100㎡보다 작아요.')]] },
+...floorQ(id, type, '')
+});
+const any = (t, s) => [t, Y(t, '면적이나 층과 상관없이 해당되는 업종이에요.'), s];
+const shop = {
+start: { q: '어떤 가게인가요?', h: '바깥에서만 장사하는 곳은 해당되지 않아요.', o: [['먹고 마시는 곳', 'food', '음식점, 카페, 주점, 공유주방'], ['영상, 게임', 'game', '영화관, 비디오방, PC방, 오락실'], ['학원', 'academy'], ['목욕, 건강', 'health', '찜질방, 목욕탕, 산후조리원, 안마시술소'], ['숙박, 공간 대여', 'lodging', '고시원, 전화방, 수면방'], ['여가, 운동, 문화', 'leisure', '노래방, 방탈출, 키즈카페, 스크린골프, 만화카페'], ['여기에 없어요', N('다중이용업소로 정한 업종이 아니에요. 다만 건물 안의 다른 가게는 해당될 수 있어요.'), '마트, 병원, 헬스장, 학교 등']] },
+food: { q: '어떤 곳인가요?', o: [[FOOD, 'food_basement'], any('단란주점, 유흥주점'), ['공유주방', 'shared_basement', '여러 사업자가 함께 쓰는 주방']] },
+game: { q: '어떤 곳인가요?', o: [any('영화관'), any('비디오방, 비디오물소극장, 복합영상물제공업'), [GAME, 'game_complex'], any('복합유통게임제공업', '게임과 다른 영업을 함께 하는 곳')] },
+health: { q: '어떤 곳인가요?', o: [['찜질방, 황토방이 있는 목욕장', 'sauna'], ['일반 목욕탕', { r: 'ask', why: '갖춘 시설에 따라 달라져요. 땀을 내는 찜질 시설이 있는지 알려 주고 소방서에 확인하세요.' }], any('산후조리원'), any('안마시술소')] },
+lodging: { q: '어떤 곳인가요?', o: [any('고시원'), any('전화방, 화상대화방'), any('수면방')] },
+leisure: { q: '어떤 곳인가요?', o: [any('노래연습장', '코인노래방도 포함'), any('콜라텍'), any('방탈출카페'), any('키즈카페'), ['만화카페, 만화방', 'manga'], any('실내 권총사격장'), ['스크린골프 같은 가상체험 시설', 'virtual']] },
+virtual: { q: '어떤 종목인가요?', o: [['골프', Y('스크린골프장', '골프 종목의 가상체험 체육시설은 해당돼요.')], ['야구', N('스크린야구장은 지금 기준으로 해당되지 않아요.')], ['풋살, 족구, 양궁 등', N('골프가 아닌 종목은 지금 기준으로 해당되지 않아요.')]] },
+...areaQ('food', FOOD), ...areaQ('shared', KIT), ...floorQ('game', GAME, '지하층은 "아니요"예요.'),
+academy: { q: '학원 수용인원이 몇 명인가요?', h: '등록된 학생 수가 아니라 법에 따라 계산한 인원이에요. 모르면 소방서에 물어보세요.', o: [['300명 이상', Y('학원', '수용인원이 300명 이상이에요.')], ['100명 이상, 300명 미만', 'academy_sub'], ['100명 미만', N('수용인원이 100명보다 적어요.')]] },
+academy_sub: { q: '다음 중 해당하는 것이 있나요?', o: [['같은 건물에 기숙사가 있어요', 'academy_wall'], ['같은 건물 학원들을 합치면 300명 이상이에요', 'academy_wall'], ['같은 건물에 다른 다중이용업소가 있어요', 'academy_wall'], ['없어요', N('수용인원이 300명보다 적고 다른 조건에도 해당되지 않아요.')]] },
+academy_wall: { q: '학원과 다른 곳이 방화구획으로 나뉘어 있나요?', h: '방화문과 내화구조 벽으로 나뉜 것을 말해요.', o: [['예', N('다른 곳과 방화구획으로 나뉘어 있어요.')], ['아니요', Y('학원', '추가 조건에 해당하고 방화구획으로 나뉘어 있지 않아요.')]] },
+sauna: { q: '찜질 시설의 수용인원이 100명 이상인가요?', h: '물로 목욕하는 곳의 인원은 빼고 세요.', o: [['예', Y('찜질방이 있는 목욕장', '찜질 시설 수용인원이 100명 이상이에요.')], ['아니요', N('찜질 시설 수용인원이 100명보다 적어요.')]] },
+manga: { q: '가게 바닥면적이 50㎡(약 15평) 이상인가요?', o: [['예', 'manga_type'], ['아니요', N('50㎡보다 작아요.')]] },
+manga_type: { q: '책을 빌려주거나 팔기만 하나요?', o: [['예', N('대여나 판매만 하는 곳은 해당되지 않아요.')], ['아니요', Y('만화카페', '50㎡ 이상이고 읽는 자리나 음식을 제공해요.')]] }
+};
+window.ourBuilding.shop = shop;
+wizard('w-shop', shop, {
+intro: '다중이용업소는 갖춰야 할 안전시설과 교육, 보험이 따로 있어요. 가게를 열거나 옮기기 전에 확인해 보세요.',
+html: (c) => '<div class="ans" tabindex="-1"><strong>' + (c.r === 'yes' ? '다중이용업소예요' : c.r === 'no' ? '다중이용업소가 아니에요' : '소방서에 확인이 필요해요') + '</strong><p>' + c.why + '</p></div>'
++ (c.r === 'yes' ? '<h3 style="margin-top:18px">챙길 것</h3><ul class="doc"><li>공사하기 전에 소방서에 안전시설 설치 신고</li><li>영업주와 종업원 소방안전교육</li><li>화재배상책임보험 가입</li><li>안전시설 정기점검</li></ul>' : '') + ASK
+});
+
+/* 4. 보조자 */
+const staff = (t, v) => { const n = Math.floor(v / (t === 'apt' ? 300 : 15000)); return t === 'care' ? Math.max(1, n) : n; };
+window.ourBuilding.staff = staff;
+const drawHelper = () => {
+const t = $('h-type').value, s = $('h-num').value, v = Math.floor(Number(s));
+$('h-label').textContent = t === 'apt' ? '세대수' : '연면적(㎡)';
+if (s === '' || !(v >= 0)) { $('h-out').innerHTML = '<p class="sub">숫자를 넣으면 인원이 나와요. 아파트는 300세대마다, 다른 건물은 15,000㎡마다 1명이에요.</p>'; return; }
+const n = staff(t, v);
+$('h-out').innerHTML = '<div class="ans"><strong>' + (n ? n + '명' : '없어도 돼요') + '</strong><p>' + (t === 'apt' ? '300세대마다 1명이에요.' : t === 'care' ? '이 용도는 면적이 작아도 1명이 필요해요. 바닥면적 합계 1,500㎡ 미만 숙박시설에서 관계인이 24시간 근무하거나, 밤과 휴일에 쓰지 않는 것이 확인되면 빠질 수 있어요.' : '15,000㎡마다 1명이에요. 연립주택은 빠져요.') + '</p></div>' + ASK;
+};
+$('h-type').onchange = () => { $('h-num').value = ''; drawHelper(); };
+$('h-num').oninput = drawHelper;
+drawHelper();
+
+/* 5. 설비 */
+const FAC = [
+['소화기', '불이 작을 때 직접 끄는 도구', '압력계 바늘이 초록색에 있는지, 앞에 물건이 없는지', '빨간 통'],
+['옥내소화전', '복도 벽에 있는 물 호스', '함 앞이 비어 있는지, 호스와 노즐이 들어 있는지', '빨간 상자 소화전함'],
+['스프링클러', '천장에서 물이 나와 불을 끄는 설비', '헤드 아래에 물건을 높이 쌓지 않았는지, 헤드에 페인트가 묻지 않았는지', '천장 물'],
+['간이스프링클러', '작은 건물에 맞춘 간단한 스프링클러', '밸브가 열려 있는지, 헤드를 가리는 것이 없는지', '천장 물'],
+['자동화재탐지설비', '천장 감지기가 불을 알아채고 건물에 경보를 울리는 설비', '수신기 전원이 켜져 있는지, 경종 스위치를 꺼 두지 않았는지', '감지기 수신기 비상벨 천장'],
+['자동화재속보설비', '불이 나면 119에 자동으로 알리는 설비', '전원이 켜져 있는지', '신고'],
+['비상방송설비', '대피 안내를 스피커로 내보내는 설비', '스피커 소리가 층마다 들리는지', '방송 스피커'],
+['유도등', '나가는 길을 알려 주는 초록색 불빛', '낮에도 켜져 있는지, 가려져 있지 않은지', '비상구 불빛'],
+['완강기', '창밖으로 줄을 타고 내려가는 피난기구', '지지대가 튼튼한지, 창문이 열리는지', '피난기구 줄'],
+['비상조명등', '정전됐을 때 켜지는 조명', '점검 버튼을 누르면 켜지는지', '불빛 정전'],
+['방화문', '불과 연기가 번지지 않게 막는 문', '고임목으로 열어 두지 않았는지, 저절로 닫히는지', '문 계단'],
+['제연설비', '계단이나 복도에 연기가 들어오지 않게 하는 설비', '바람이 나오는 곳을 물건으로 막지 않았는지', '연기 송풍기'],
+['연결송수관', '소방차가 건물 배관에 물을 넣는 입구', '건물 밖 송수구 앞에 차나 물건이 없는지', '송수구 소방차']
+];
+const drawFac = () => {
+const w = $('f-find').value.trim().split(/\s+/).filter(Boolean), a = FAC.filter((f) => w.every((x) => f.join(' ').includes(x)));
+$('f-list').innerHTML = a.map(([n, d, c]) => '<div><dt>' + n + '</dt><dd>' + d + '<span>평소 확인: ' + c + '</span></dd></div>').join('') || '<div><dt>찾는 설비가 없어요</dt><dd>다른 말로 찾아보거나 소방서에 물어보세요.</dd></div>';
+};
+$('f-find').oninput = drawFac;
+drawFac();
+
+/* 6. 업종별 자가점검 */
+const SELF = {
+'음식점': ['주방 후드와 덕트의 기름때를 닦았나요?', '주방 가까이에 소화기가 있나요?', '비상구 앞이 비어 있나요?', '문 닫을 때 가스 밸브를 잠그나요?', '직원 모두 대피로를 알고 있나요?'],
+'노래방': ['비상구가 바로 열리나요?', '복도가 비어 있나요?', '방마다 피난안내도가 보이나요?', '유도등에 불이 들어오나요?', '직원이 소화기 위치를 알고 있나요?'],
+'아파트': ['계단과 복도가 비어 있나요?', '방화문이 닫혀 있나요?', '소방차 자리가 비어 있나요?', '세대 안 피난시설 위치를 알고 있나요?', '대피 방송이 잘 들리나요?'],
+'공장·창고': ['용접할 때 주변 가연물을 치우나요?', '소화기가 잘 보이나요?', '위험물을 정해진 곳에 두나요?', '방화셔터 아래가 비어 있나요?', '분전반 주변 먼지를 치웠나요?']
+};
+const tick = {};
+let place;
+const count = () => { const n = SELF[place].filter((_, i) => tick[place + i]).length; $('s-count').textContent = SELF[place].length + '개 중 ' + n + '개 확인' + (n === SELF[place].length ? '. 모두 확인했어요!' : ''); };
+tabs('s-tabs', Object.keys(SELF), (p) => {
+place = p;
+$('s-list').innerHTML = SELF[p].map((t, i) => '<label><input type="checkbox" id="s' + i + '"' + (tick[p + i] ? ' checked' : '') + '>' + t + '</label>').join('');
+count();
+});
+$('s-list').onchange = (e) => { tick[place + e.target.id.slice(1)] = e.target.checked; count(); };
+}
+</script>
+</body>
+</html>

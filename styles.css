@@ -10127,3 +10127,64 @@ html.fac-review .nf-unv { background: rgba(255, 196, 0, 0.18); border-bottom: 2p
 body:has(#home-ilgu) :is(.ilgu-summon-btn, .ilgu-assistant, .guide-ilgu-assistant) { display: none !important; }
 body:has(#home-ilgu) .topbar .ilgu-summon-btn + .theme-toggle-btn { margin-left: auto; }
 body:has(#home-ilgu) .guide-ilgu-assistant + .section-label { margin-top: 24px; }
+
+/* ── 관계인용 화면·참고 사이트 (동작은 citizen.js). 색은 테마 변수를 그대로 쓴다 ── */
+html:not([data-dev]) .dev-only,
+html[data-citizen-link] .dev-only,
+html[data-mode="citizen"] :is(.officer-only, .ilgu-summon-btn, .ilgu-assistant),
+html:not([data-mode="citizen"]) .citizen-only { display: none !important; }
+.mode-switch { position: relative; display: block; width: 106px; height: 34px; margin: 8px 0 0 auto; padding: 0 38px 0 13px; border: 0; border-radius: 17px; background: var(--red); color: #fff; font: inherit; font-size: 14px; font-weight: 700; line-height: 34px; text-align: center; white-space: nowrap; cursor: pointer; }
+.mode-switch::before { content: ""; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transform: translateX(72px); transition: transform 0.2s; }
+.mode-switch::after { content: ""; position: absolute; inset: -6px; }
+.mode-switch[aria-checked="false"] { padding: 0 13px 0 38px; }
+.mode-switch[aria-checked="false"]::before { transform: none; }
+.citizen-menu { display: grid; gap: 10px; padding: 18px 16px 24px; }
+.citizen-menu .mt-title { font-size: 16.5px; line-height: 1.35; word-break: keep-all; padding-right: 18px; }
+.citizen-menu .mt-desc { font-size: 13px; word-break: keep-all; padding-right: 18px; }
+.citizen-menu .is-soon { opacity: 0.6; }
+.citizen-menu .is-soon::after { content: none; }
+.cz-none { padding: 20px; text-align: center; color: var(--text-muted); }
+#screen-citizen { height: 100vh; height: 100dvh; }
+.cz-body { max-width: 720px; margin: 0 auto; }
+.cz-body li { margin-bottom: 6px; font-size: 15.5px; line-height: 1.7; word-break: keep-all; }
+.cz-body ul { margin: 0; padding-left: 20px; }
+.cz-card { border: 1px solid var(--border2); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.cz-card > header { padding: 12px 18px; border-bottom: 1px solid var(--border2); background: var(--surface3); }
+.cz-in { padding: 16px 18px 20px; }
+.cz-in .nf-sec-title { margin: 20px 0 8px; font-size: 14px; }
+.cz-in > .nf-sec-title:first-child { margin-top: 0; }
+.cz-bar { height: 6px; margin: 0 0 16px; border-radius: 9px; background: var(--surface3); overflow: hidden; }
+.cz-bar i { display: block; height: 100%; background: var(--red); }
+.cz-where { margin: 0; color: var(--red-soft); font-size: 13.5px; font-weight: 700; }
+.cz-lead { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.4; word-break: keep-all; }
+.cz-tip { margin: 0; color: var(--text); font-size: 15px; line-height: 1.7; word-break: keep-all; }
+.cz-warn { margin: 0 0 14px; font-weight: 700; }
+.cz-sheet { overflow-x: auto; margin: 0 0 6px; }
+.cz-sheet img { display: block; width: 100%; min-width: 600px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.cz-swipe { margin: 0; color: var(--text-muted); font-size: 13px; }
+.cz-photo { display: grid; place-items: center; gap: 4px; min-height: 190px; padding: 20px; border: 2px dashed var(--border2); border-radius: 12px; background: var(--surface2); color: var(--text-muted); font-size: 14px; text-align: center; word-break: keep-all; }
+.cz-photo svg { width: 34px; height: 34px; }
+.cz-jump { min-height: 40px; max-width: 46%; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+.cz-nav { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; padding: 10px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--bg); }
+.cz-nav .btn { min-height: 50px; font-size: 16px; }
+.cz-tool :is(.cz-jump, .cz-nav) { display: none; }
+.cz-picks button { display: block; width: 100%; padding: 15px 18px; border: 0; border-top: 1px solid var(--border); background: none; color: var(--text); font: inherit; text-align: left; word-break: keep-all; cursor: pointer; }
+.cz-picks button:first-child { border-top: 0; }
+.cz-picks button:hover { background: var(--surface2); }
+:is(.cz-picks, .cz-fix) b { display: block; font-size: 16.5px; }
+:is(.cz-picks, .cz-fix) small { font-size: 13.5px; color: var(--text-muted); }
+.cz-fix label { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; word-break: keep-all; cursor: pointer; }
+.cz-fix input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--red); }
+.cz-day { width: 100%; min-height: 48px; margin-bottom: 14px; padding: 0 12px; border: 1px solid var(--border2); border-radius: 10px; background: var(--surface2); color: var(--text); font: inherit; font-size: 17px; }
+html:is(:not([data-theme]), [data-theme="dark"], [data-theme="summer-night"]) .cz-day { color-scheme: dark; }
+.cz-date { margin: 0; font-size: 25px; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+.cz-left { margin: 0 0 10px; font-size: 16px; }
+.site-list { display: grid; gap: 10px; max-width: 720px; margin: 0 auto; }
+.site-list a { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); text-decoration: none; }
+.site-list a:hover { border-color: var(--border2); background: var(--surface2); }
+.site-list b { display: block; font-size: 16px; }
+.site-list small { font-size: 13.5px; color: var(--text-muted); }
+@media (min-width: 680px) { .cz-swipe { display: none; } }
+@media (min-width: 900px) { .citizen-menu { grid-template-columns: 1fr 1fr; gap: 10px 16px; padding: 16px 32px 28px; } }
+@media (max-width: 540px) { #screen-citizen:not(.cz-tool) #citizen-title { display: none; } .cz-jump { flex: 1; min-width: 0; max-width: none; } .mode-switch { margin-left: 160px; } .citizen-menu { padding: 14px 12px 20px; } }
+@media (prefers-reduced-motion: reduce) { .mode-switch::before { transition: none; } }

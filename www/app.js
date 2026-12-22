@@ -854,6 +854,8 @@ const screens = {
   occupancy: document.getElementById("screen-occupancy"),
   facilities: document.getElementById("screen-facilities"),
   building: document.getElementById("screen-building"),
+  citizen: document.getElementById("screen-citizen"),   // 관계인용 안내 (citizen.js)
+  sites: document.getElementById("screen-sites"),
   "developer-letter": document.getElementById("screen-developer-letter"),
 };
 
@@ -16805,7 +16807,8 @@ document.getElementById("open-guide").addEventListener("click", () => {
     openBtn.addEventListener("click", () => openIntroVideo(false));
   }
 
-  if (!localStorage.getItem(INTRO_SEEN_KEY)) {
+  // 관계인 전용 주소(?citizen)로 온 사람에게는 소방관용 소개 영상을 띄우지 않는다
+  if (!window.__citizenLink && !localStorage.getItem(INTRO_SEEN_KEY)) {
     document.documentElement.setAttribute("data-intro-active", "true");
     requestAnimationFrame(() => openIntroVideo(true));
   }
@@ -17169,7 +17172,7 @@ renderHomeReminders();
   const SEASON_DAY   = { spring: 'blossom', summer: 'summer-night', autumn: 'autumn', winter: 'winter' };
   const THEME_LABELS = {
     blossom: '벚꽃 테마로', autumn: '가을 테마로', winter: '겨울 테마로',
-    'summer-night': '여름밤으로', official: '낮 모드로', dark: '밤 모드로',
+    'summer-night': '여름 테마로', official: '낮 모드로', dark: '밤 모드로',
   };
   const DEV_ALL = ['blossom', 'summer-night', 'autumn', 'winter', 'official', 'dark'];
 
@@ -17381,6 +17384,9 @@ history.replaceState({ screen: 'home' }, '');
       showScreen("guide");
       return false;
     }
+
+    // 관계인용 안내: 지나온 칸으로 한 칸씩, 첫 칸이면 홈
+    if (current === "citizen" && window.citizenBack && window.citizenBack()) return true;
 
     // 그 외 모든 화면 → 홈으로
     showScreen("home");
@@ -19876,6 +19882,8 @@ renderHomeMeta();
 // ── 개발자 모드 숨겨진 토글 (버전 5번 탭) ────────────────────────────────
 function applyDevMode() {
   var on = localStorage.getItem('devMode') === 'true';
+  document.documentElement.toggleAttribute('data-dev', on);   // .dev-only 보이기 (8번 참고 사이트, 관계인용 전환 버튼)
+  if (window.syncCitizenMode) window.syncCitizenMode(on);
   renderHomeMeta();
   if (typeof window.syncIlguAssistantAvailability === 'function') {
     window.syncIlguAssistantAvailability();
@@ -20028,7 +20036,7 @@ applyDevMode();
   });
 
   var lastSeen = localStorage.getItem('lastPatchSeen');
-  if (lastSeen !== today) {
+  if (lastSeen !== today && !window.__citizenLink) {   // 관계인 전용 주소에서는 업데이트 소식 안 띄움
     openPn();
   }
 })();
@@ -20181,6 +20189,14 @@ function goToRgGuideSection(tab, sectionId) {
       action: () => document.getElementById("open-building-register").click(),
     },
   ];
+  // 개발자 모드에서만 찾아지는 항목 (공개할 때 SEARCH_ITEMS로 옮기기)
+  const DEV_SEARCH_ITEMS = [
+    {
+      icon: "i-globe:green", title: "참고 사이트", desc: "홍보자료·소방교육·법령 등 업무에 쓰는 사이트",
+      keywords: ["사이트", "일구의 화재예방", "홍보", "포스터", "교육", "법령", "소방청", "소방안전원", "세움터"],
+      action: () => showScreen("sites"),
+    },
+  ];
 
   // ── 참고 박스·도감 항목을 검색 색인에 자동 편입 ──
   const stripTags = (html) => String(html || "").replace(/<[^>]*>/g, " ");
@@ -20278,7 +20294,8 @@ function goToRgGuideSection(tab, sectionId) {
         buildFacilityEntries()
       );
     }
-    return SEARCH_ITEMS.concat(dynamicItems);
+    const devItems = localStorage.getItem("devMode") === "true" ? DEV_SEARCH_ITEMS : [];
+    return SEARCH_ITEMS.concat(devItems, dynamicItems);
   }
 
   const input = document.getElementById("home-search-input");

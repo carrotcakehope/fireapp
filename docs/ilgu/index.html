@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>일구의 화재예방</title>
+<link rel="stylesheet" href="common.css">
+<style>
+section{padding-top:52px}
+h1,h2{margin:0;font-size:25px;line-height:1.3;font-weight:700}
+h3{margin:0;font-size:18px;line-height:1.4}
+p{margin:0}
+.sub{color:var(--sub)}
+ul{list-style:none;margin:0;padding:0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px;padding-top:36px;align-items:end}
+.who{border-top:2px solid var(--ink);margin-top:14px}
+.who a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 4px;border-bottom:1px solid var(--line);text-decoration:none}
+.who a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.who strong{display:block;font-size:19px;line-height:1.4}
+.who span{color:var(--sub);font-size:15px}
+.stand{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.stand img{display:block;margin-bottom:-6px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;border-top:2px solid var(--ink)}
+th,td{border-bottom:1px solid var(--line);padding:9px 2px;text-align:center;font-size:15px}
+thead th{font-weight:500}
+td span{display:block;padding:4px 0;font-weight:700;font-size:14px}
+.more{display:inline-block;line-height:44px;font-weight:500;text-underline-offset:4px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 20px}
+.tabs{display:flex;flex-wrap:wrap;gap:0 22px;border-bottom:1px solid var(--line);margin-top:8px}
+.tabs button{min-height:46px;padding:0;border:0;border-bottom:3px solid transparent;background:none}
+.tabs [aria-pressed=true]{font-weight:700;border-color:var(--red)}
+.rows li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:2px 20px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.rows small{font-size:15px;color:var(--sub)}
+.pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:14px}
+.pics div{aspect-ratio:1;border:1px dashed #9a9a9a;display:grid;place-items:center;text-align:center;font-size:14px;color:var(--sub);padding:8px}
+.pics h3{font-size:16px;margin-top:8px}
+.game{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;border:1px solid var(--ink);padding:20px 24px;margin-top:52px}
+.game div{flex:1 1 280px}
+.btn{display:inline-block;padding:11px 22px;background:var(--red);color:#fff;font-weight:700;text-decoration:none}
+.tools{columns:2;column-gap:56px;margin-top:10px;border-top:2px solid var(--ink)}
+.tools li{break-inside:avoid;display:flex;flex-wrap:wrap;gap:0 14px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.tools strong{min-width:9em}
+.tools a{flex:1;text-underline-offset:4px}
+@media(max-width:760px){
+.top{grid-template-columns:minmax(0,1fr)}
+.pics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tools{columns:1}
+.rows li{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="site"><div class="wrap">
+<a class="logo" href="index.html"><img class="px" src="img/idle.png" width="44" height="44" alt="">일구의 화재예방</a>
+<nav aria-label="주 메뉴"><a href="#edu">소방교육</a><a href="schedule.html">교육 일정</a><a href="../index.html?citizen">우리 건물</a><a href="#promo">홍보자료</a><a href="game.html">게임</a><a href="#officer">소방관용</a></nav>
+</div></div>
+
+<div class="wip"><div class="wrap">만드는 중인 사이트입니다. <b>교육 일정과 사진은 실제가 아닌 예시</b>예요.</div></div>
+<main class="wrap">
+<div class="top">
+<div>
+<h1>어떤 일로 오셨어요?</h1>
+<div class="who">
+<a href="#edu"><div><strong>소방교육을 받고 싶어요</strong><span>유치원, 학교, 직장, 경로당</span></div><b aria-hidden="true">→</b></a>
+<a href="../index.html?citizen"><div><strong>우리 건물을 점검하고 싶어요</strong><span>건물주, 업주, 소방안전관리자</span></div><b aria-hidden="true">→</b></a>
+<a href="#promo"><div><strong>포스터나 홍보물이 필요해요</strong><span>게시판, 가정통신문, 안내방송</span></div><b aria-hidden="true">→</b></a>
+<a href="#officer"><div><strong>예방업무 담당 소방관이에요</strong><span>탐색기, 계산기, 도감</span></div><b aria-hidden="true">→</b></a>
+</div>
+</div>
+<div>
+<div class="stand"><h2>1월 첫 주 교육 일정 <small>(예시)</small></h2><img class="px" src="img/salute.png" width="128" height="128" alt="경례하는 일구"></div>
+<table>
+<thead><tr><td></td><th scope="col">4 월</th><th scope="col">5 화</th><th scope="col">6 수</th><th scope="col">7 목</th><th scope="col">8 금</th></tr></thead>
+<tbody id="week"></tbody>
+</table>
+<a class="more" href="schedule.html">2027년 전체 일정 보기</a>
+</div>
+</div>
+
+<section id="edu">
+<h2>소방교육</h2>
+<div class="tabs" id="ages"></div>
+<ul class="rows" id="lessons"></ul>
+</section>
+
+<section id="building">
+<div class="head"><h2>우리 건물</h2><a class="more" href="../index.html?citizen">모두 보기</a></div>
+<ul class="tools">
+<li><a href="../index.html?citizen=alarm">화재경보기가 잘못 울려요</a></li>
+<li><a href="../index.html?citizen=report">자체점검 실시결과 보고서 쓰는 법</a></li>
+<li><a href="../index.html?citizen=due">언제까지 내야 하나요?</a></li>
+<li><span class="sub">우리 가게도 다중이용업소예요? (준비 중)</span></li>
+<li><span class="sub">안전관리보조자는 몇 명이에요? (준비 중)</span></li>
+<li><span class="sub">이 설비는 뭐예요? (준비 중)</span></li>
+</ul>
+</section>
+
+<section id="promo">
+<div class="head"><h2>홍보자료</h2><span class="sub">소방서 인스타그램에 올린 글이 이 자리에 나옵니다</span></div>
+<div class="pics">
+<article><div>인스타 사진 1</div><h3>겨울철 난방기구</h3></article>
+<article><div>인스타 사진 2</div><h3>명절 음식 조리</h3></article>
+<article><div>인스타 사진 3</div><h3>봄철 산불 예방</h3></article>
+<article><div>인스타 사진 4</div><h3>여름철 에어컨</h3></article>
+</div>
+</section>
+
+<div class="game">
+<img class="px" src="img/hose.png" width="128" height="128" alt="호스를 든 일구">
+<div><h2>일구 출동</h2><p>건물에 난 불을 60초 동안 끄는 게임입니다. 기름 불과 전기 불에 물을 뿌리면 어떻게 되는지도 알 수 있어요.</p></div>
+<a class="btn" href="game.html">게임 하기</a>
+</div>
+
+<section id="officer">
+<div class="head"><h2>예방업무 어시스턴트</h2><a class="more" href="../index.html">어시스턴트 열기</a></div>
+<ul class="tools">
+<li><strong>소방시설 탐색기</strong><span class="sub">의무 소방시설 확인</span></li>
+<li><strong>다중이용업소 탐색기</strong><span class="sub">해당 여부와 안전시설</span></li>
+<li><strong>법정기한 계산기</strong><span class="sub">자체점검, 선임, 조치기한</span></li>
+<li><strong>자체점검 가이드</strong><span class="sub">대상 판정과 보고서</span></li>
+<li><strong>소방시설 도감</strong><span class="sub">종류, 구성, 설치기준</span></li>
+<li><strong>유틸리티 도구함</strong><span class="sub">수용인원, 보조자 인원</span></li>
+<li><strong>건축물대장 조회</strong><span class="sub">면적, 용도, 층수</span></li>
+</ul>
+</section>
+</main>
+<footer class="end"><div class="wrap"><strong>불이 나면 대피 먼저, 신고는 119</strong><br>개인이 만드는 중인 사이트이며 소방기관 공식 사이트가 아닙니다. 교육 내용은 예시입니다.</div></footer>
+<script>
+{
+const $ = (i) => document.getElementById(i);
+const W = { free: '여유', busy: '복잡', full: '마감' };
+// schedule.html의 예시 자료와 같은 상태
+const week = [['오전', ['free', 'free', 'full', 'free', 'free']], ['오후', ['free', 'free', 'free', 'busy', 'free']]];
+$('week').innerHTML = week.map(([n, a]) => '<tr><th scope="row">' + n + '</th>' + a.map((s) => '<td><span class="' + s + '">' + W[s] + '</span></td>').join('') + '</tr>').join('');
+const edu = {
+'유아': [['그림 자료', '불은 뜨거워요', '만지면 안 되는 물건을 그림으로 찾아봅니다.'], ['따라 하기', '연기 아래로 엉금엉금', '몸을 낮추고 밖으로 나가는 연습을 합니다.'], ['역할 놀이', '119에 전화해요', '이름과 있는 곳을 말하는 연습을 합니다.']],
+'초등학생': [['퀴즈', '우리 집 위험 찾기', '집 안에서 불이 날 만한 곳을 찾습니다.'], ['영상', '불이 나면 이렇게', '알리고, 대피하고, 신고하는 순서를 배웁니다.'], ['활동지', '우리 집 대피 지도', '가족과 함께 나가는 길 두 곳을 그려 봅니다.']],
+'중고등학생': [['실습', '소화기 사용법', '핀을 뽑고, 노즐을 불로 향하고, 손잡이를 쥡니다.'], ['실습', '심폐소생술', '가슴압박 자세와 자동심장충격기 사용을 익힙니다.'], ['토론', '학교 대피로 살펴보기', '막힌 곳은 없는지 직접 돌아봅니다.']],
+'성인': [['영상', '아파트 화재 대피', '불이 난 위치에 따라 달라지는 행동을 배웁니다.'], ['실습', '소화기와 소화전', '직장에서 바로 쓸 수 있게 직접 다뤄 봅니다.'], ['안내', '전기 화재 줄이기', '멀티탭과 충전기를 안전하게 쓰는 습관입니다.']],
+'어르신': [['큰 글씨 자료', '가스불 끄고 나가기', '외출 전에 확인할 것을 한 장에 담았습니다.'], ['안내', '전기장판 안전하게', '접어 두지 않기, 오래 켜 두지 않기.'], ['따라 하기', '119 신고 연습', '주소를 미리 적어 두고 천천히 말해 봅니다.']]
+};
+const tabs = (id, names, show) => {
+$(id).innerHTML = names.map((n) => '<button type="button">' + n + '</button>').join('');
+const pick = (b) => { for (const x of $(id).children) x.setAttribute('aria-pressed', x === b); show(b.textContent); };
+$(id).onclick = (e) => { if (e.target.tagName === 'BUTTON') pick(e.target); };
+pick($(id).children[0]);
+};
+tabs('ages', Object.keys(edu), (a) => { $('lessons').innerHTML = edu[a].map(([k, t, d]) => '<li><small>' + k + '</small><div><h3>' + t + '</h3><p>' + d + '</p></div></li>').join(''); });
+}
+</script>
+</body>
+</html>
