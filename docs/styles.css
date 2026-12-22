@@ -5,7 +5,7 @@
   --surface3: #2a2a2a;
   --border: #2d2d2d;
   --border2: #3a3a3a;
-  --red: #b5443b;
+  --red: #953d36;
   --red-soft: #e08a80;
   --red-dim: color-mix(in srgb, var(--red) 10%, transparent);
   --red-dim2: color-mix(in srgb, var(--red) 18%, transparent);
@@ -1042,7 +1042,7 @@ input:focus-visible {
 }
 
 .btn-primary:hover {
-  background: #e8352a;
+  background: color-mix(in srgb, var(--red) 88%, #ffffff);
   box-shadow: 0 4px 14px color-mix(in srgb, var(--red) 45%, transparent);
 }
 
