@@ -22,8 +22,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # 옛 하위 주소로 들어와도 같은 안내가 나오게 404 화면으로도 쓴다
-      - run: cp docs/index.html docs/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

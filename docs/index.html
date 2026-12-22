@@ -1,139 +1,1732 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>주소가 바뀌었습니다 - 예방업무 어시스턴트</title>
-<link rel="canonical" href="https://fire-assistant.github.io/app/">
-<script>
-  // 방문 통계: 옛 주소로 아직 몇 명이 오는지 본다. 미리보기·개발자 모드·?noga 는 제외 (앱과 같은 규칙)
-  (function () {
-    try {
-      if (new URLSearchParams(location.search).has('noga')) localStorage.setItem('noGa', 'true');
-      if (!/\.github\.io$/.test(location.hostname) || localStorage.getItem('devMode') === 'true' || localStorage.getItem('noGa') === 'true') return;
-    } catch (e) { return; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>예방업무 어시스턴트</title>
+  <link rel="stylesheet" href="./styles.css?v=307">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
+  <link rel="manifest" href="./manifest.json">
+  <!-- 관계인 전용 주소(?citizen): 처음부터 관계인용으로 그리고, 바로가기도 관계인용으로 만들어지게 한다 -->
+  <script>(function(){
+    if (!new URLSearchParams(location.search).has('citizen')) return;
+    window.__citizenLink = true;
+    document.documentElement.setAttribute('data-citizen-link', '');
+    document.documentElement.setAttribute('data-mode', 'citizen');
+    document.querySelector('link[rel="manifest"]').href = './manifest-citizen.json';
+  })();</script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="예방 어시스턴트">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="theme-color" content="#eef3f8">
+  <!-- SEO / 공유 미리보기 (og:image는 임시로 앱 아이콘 사용, 추후 1200x630 배너로 교체) -->
+  <meta name="description" content="소방 예방업무를 스마트하게 해결하는 실무형 도우미. 소방시설·다중이용업소 탐색기, 법정기한 계산기, 자체점검 가이드, 소방시설 도감을 한 곳에서.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="예방업무 어시스턴트">
+  <meta property="og:title" content="예방업무 어시스턴트">
+  <meta property="og:description" content="소방 예방업무를 스마트하게 해결하는 실무형 도우미. 탐색기·법정기한 계산기·자체점검 가이드·도감을 한 곳에서.">
+  <meta property="og:url" content="https://fire-assistant.github.io/app">
+  <meta property="og:image" content="https://fire-assistant.github.io/app/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="예방업무 어시스턴트">
+  <meta name="twitter:description" content="소방 예방업무를 스마트하게 해결하는 실무형 도우미.">
+  <meta name="twitter:image" content="https://fire-assistant.github.io/app/icon-512.png">
+  <!-- Analytics (devMode/gaSuppressed면 GTM·gtag 스크립트 자체를 로드하지 않음) -->
+  <script>(function(){
+    var until = Number(localStorage.getItem('gaSuppressedUntil') || '0');
+    var h = location.hostname;
+    var isLocal = !h
+      || location.protocol === 'file:'
+      || h === 'localhost'
+      || h === '127.0.0.1'
+      || h === '0.0.0.0'
+      || h === '::1'
+      || h.endsWith('.local')
+      || /^192\.168\./.test(h)
+      || /^10\./.test(h)
+      || /^172\.(1[6-9]|2\d|3[01])\./.test(h);
+    if (new URLSearchParams(location.search).has('noga')) localStorage.setItem('noGa', 'true');
+    var isDev = localStorage.getItem('devMode') === 'true' || localStorage.getItem('noGa') === 'true' || Date.now() < until || isLocal;
+    window.__analyticsDisabled = isDev;
+    window['ga-disable-G-LKQZX5YS2H'] = isDev;
+    if (isDev) return;
+    // Google Tag Manager
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MPVSSTJH');
+    // gtag.js (GA4)
     var g = document.createElement('script');
     g.async = true;
     g.src = 'https://www.googletagmanager.com/gtag/js?id=G-LKQZX5YS2H';
     document.head.appendChild(g);
     window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { dataLayer.push(arguments); };
+    window.gtag = function(){ dataLayer.push(arguments); };
     gtag('js', new Date());
     gtag('config', 'G-LKQZX5YS2H');
-  })();
-</script>
-<style>
-  :root { --bg: #f0f2f5; --surface: #fff; --border: #c4ccd8; --text: #1a1e27; --muted: #3a4558; --accent: #003087; --title: #003087; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0d0d0d; --surface: #161616; --border: #2d2d2d; --text: #ececec; --muted: #a0a0a0; --accent: #953d36; --title: #e08a80; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: var(--bg); color: var(--text); font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; line-height: 1.6; word-break: keep-all; }
-  main { width: 100%; max-width: 440px; padding: 28px 24px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
-  .app { margin: 0; font-size: 14px; font-weight: 700; color: var(--title); }
-  h1 { margin: 4px 0 10px; font-size: 24px; line-height: 1.35; }
-  p { margin: 0; font-size: 15px; color: var(--muted); }
-  .addr { margin: 18px 0 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; user-select: all; }
-  .go, .copy { display: block; width: 100%; min-height: 48px; padding: 12px; border-radius: 10px; font: inherit; font-size: 16px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
-  .go { border: 1px solid var(--accent); background: var(--accent); color: #fff; }
-  .copy { margin-top: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); }
-  .go:focus-visible, .copy:focus-visible { outline: 2px solid var(--title); outline-offset: 2px; }
-  section { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
-  h2 { margin: 0 0 8px; font-size: 15px; }
-  section p { font-size: 13.5px; }
-  ol { margin: 0; padding-left: 20px; font-size: 14px; color: var(--muted); }
-  li + li { margin-top: 6px; }
-  li b { color: var(--text); }
-  .saved { list-style: none; margin: 10px 0 0; padding: 0; }
-  .saved li { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
-  .saved b { display: block; font-size: 14.5px; }
-  [hidden] { display: none; }
-</style>
+  })();</script>
+  <script>(function(){var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      var _reloading = false;
+      // 업데이트 새로고침 직전에 띄우는 안내 오버레이 (스피너 + 텍스트).
+      // 디버그용으로 app.js의 알림판 5연타에서도 호출함.
+      window.showUpdateOverlay = function() {
+        if (document.getElementById('update-overlay')) return null;
+        var official = document.documentElement.getAttribute('data-theme') === 'official';
+        var bg = official ? '#ffffff' : '#0d0d0d';
+        var fg = official ? '#1a1a1a' : '#ececec';
+        var track = official ? '#e3e3e3' : '#2d2d2d';
+        var accent = official ? '#003087' : '#d93025';
+        var o = document.createElement('div');
+        o.id = 'update-overlay';
+        o.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;'
+          + 'flex-direction:column;align-items:center;justify-content:center;gap:16px;'
+          + 'background:' + bg + ';color:' + fg + ';'
+          + 'font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+        o.innerHTML = '<div style="width:36px;height:36px;border:3px solid ' + track + ';'
+          + 'border-top-color:' + accent + ';border-radius:50%;'
+          + 'animation:uspin .7s linear infinite"></div>'
+          + '<div style="font-size:13px;letter-spacing:.3px;opacity:.85">최신 내용으로 업데이트 중…</div>'
+          + '<style>@keyframes uspin{to{transform:rotate(360deg)}}</style>';
+        document.body.appendChild(o);
+        return o;
+      };
+      // 새 버전이 대기 중이면 바로 새로고침하지 않고 아래쪽에 안내 띠를 띄운다.
+      // 사용자가 [새로고침]을 누를 때만 대기 중인 SW에 SKIP_WAITING을 보내 교체하고,
+      // controllerchange가 오면 그때 새로고침한다. 무시하면 앱을 다시 켤 때 자동 적용.
+      var _userRequestedUpdate = false;
+      var _waitingWorker = null;
+      function _doReload() {
+        if (_reloading) return;
+        _reloading = true;
+        window.showUpdateOverlay();
+        setTimeout(function(){ window.location.reload(); }, 300);
+      }
+      function _applyUpdate() {
+        _userRequestedUpdate = true;
+        window.showUpdateOverlay();
+        if (_waitingWorker) {
+          _waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+          // 이전 SW가 처리 중인 요청이 있으면 교체가 몇 초 늦어질 수 있다.
+          // 그 전에 새로고침되면 다음 화면에서 띠를 다시 띄우지 않고 조용히 마저 교체하도록 표시해 둔다.
+          try { sessionStorage.setItem('swUpdateRequested', '1'); } catch (_) {}
+          setTimeout(_doReload, 8000);
+        } else {
+          _doReload();
+        }
+      }
+      function _showUpdateBar() {
+        if (document.getElementById('update-bar')) return;
+        // 인트로 영상 재생 중이면 끝난 뒤에 띄움
+        if (document.documentElement.getAttribute('data-intro-active') === 'true') {
+          var mo = new MutationObserver(function() {
+            if (document.documentElement.getAttribute('data-intro-active') !== 'true') {
+              mo.disconnect();
+              _showUpdateBar();
+            }
+          });
+          mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-intro-active'] });
+          return;
+        }
+        // 테마별 색은 styles.css 변수를 그대로 사용
+        var bg = 'var(--surface2, #1f1f1f)';
+        var fg = 'var(--text, #ececec)';
+        var line = 'var(--border2, #3a3a3a)';
+        var accent = 'var(--red, #d93025)';
+        var b = document.createElement('div');
+        b.id = 'update-bar';
+        b.setAttribute('role', 'status');
+        b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);'
+          + 'bottom:max(16px, env(safe-area-inset-bottom));z-index:9500;'
+          + 'width:min(420px, calc(100vw - 32px));box-sizing:border-box;'
+          + 'display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;'
+          + 'background:' + bg + ';color:' + fg + ';border:1px solid ' + line + ';border-radius:12px;'
+          + 'box-shadow:0 6px 20px rgba(0,0,0,.35);'
+          + 'font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:14px';
+        b.innerHTML = '<span style="flex:1;line-height:1.4">새 버전이 있습니다.</span>'
+          + '<button type="button" data-act="later" style="border:0;background:transparent;color:' + fg + ';'
+          + 'opacity:.7;font:inherit;padding:8px 10px;cursor:pointer">나중에</button>'
+          + '<button type="button" data-act="apply" style="border:0;border-radius:8px;background:' + accent + ';'
+          + 'color:#fff;font:inherit;font-weight:600;padding:8px 14px;cursor:pointer">새로고침</button>';
+        b.addEventListener('click', function(e) {
+          var act = e.target && e.target.getAttribute('data-act');
+          if (act === 'apply') { b.remove(); _applyUpdate(); }
+          else if (act === 'later') { b.remove(); }
+        });
+        document.body.appendChild(b);
+      }
+      // 화면 코드(index.html·app.js·styles.css)는 sw.js에서 네트워크 우선이라, 앱을 막 켠 화면은 이미 최신이다.
+      // 그런데 배포마다 sw.js 버전도 올라가서 켤 때마다 새 SW가 대기에 들어간다.
+      // → 켜고 나서 한 번도 백그라운드에 안 간 화면(_pageFresh)에서 발견된 업데이트는 띠 없이 조용히 교체하고,
+      //   백그라운드에 갔다 온 뒤(그 사이 배포됐을 수 있음)에 발견된 업데이트에만 띠를 띄운다.
+      var _pageFresh = true;
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') _pageFresh = false;
+      });
+      function _trackWaiting(reg, foundWhileFresh) {
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          _waitingWorker = reg.waiting;
+          var requested = false;
+          try { requested = sessionStorage.getItem('swUpdateRequested') === '1'; } catch (_) {}
+          if (requested || foundWhileFresh) {
+            // 화면 코드는 이미 최신(네트워크 우선)이다. 새로고침 없이 교체만 진행.
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          } else {
+            _showUpdateBar();
+          }
+        }
+      }
+      function _hideUpdateBar() {
+        var b = document.getElementById('update-bar');
+        if (b) b.remove();
+      }
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js?v=308', { updateViaCache: 'none' })
+          .then(function(reg) {
+            _trackWaiting(reg, true); // 켤 때 이미 대기 중이던 SW: 이 화면은 방금 네트워크에서 받은 최신본
+            reg.addEventListener('updatefound', function() {
+              var nw = reg.installing;
+              if (!nw) return;
+              var foundWhileFresh = _pageFresh; // 설치가 오래 걸려도 "발견 시점" 기준으로 판단
+              nw.addEventListener('statechange', function() {
+                if (nw.state === 'installed') _trackWaiting(reg, foundWhileFresh);
+              });
+            });
+            reg.update();
+            document.addEventListener('visibilitychange', function() {
+              if (document.visibilityState === 'visible') reg.update();
+            });
+          });
+        // 사용자가 [새로고침]을 눌러 교체된 경우에만 새로고침 (첫 설치·자동 교체 때는 안 함)
+        navigator.serviceWorker.addEventListener('controllerchange', function() {
+          try { sessionStorage.removeItem('swUpdateRequested'); } catch (_) {}
+          // 교체가 끝났으니 남아 있는 띠는 치운다
+          _hideUpdateBar();
+          if (_userRequestedUpdate) _doReload();
+        });
+        navigator.serviceWorker.addEventListener('message', function(e) {
+          if (e.data && e.data.type === 'CACHE_UPDATED' && _userRequestedUpdate) _doReload();
+        });
+      });
+    }
+  </script>
 </head>
 <body>
-<main>
-  <p class="app">예방업무 어시스턴트</p>
-  <h1>주소가 바뀌었습니다</h1>
-  <p>이 주소는 더 이상 쓰지 않습니다. 아래 새 주소에서 이용해 주세요.</p>
-  <div class="addr">https://fire-assistant.github.io/app</div>
-  <a class="go" id="go" href="https://fire-assistant.github.io/app/">새 주소로 이동</a>
-  <button class="copy" id="copy" type="button">주소 복사</button>
-  <section id="saved" hidden>
-    <h2>여기서 등록한 제출기한 알림</h2>
-    <p>새 주소로 자동으로 옮겨지지 않습니다. 아래 내용을 보고 새 주소의 알림판에 다시 등록해 주세요.</p>
-    <ul class="saved" id="saved-list"></ul>
+  <!-- 메인 타일 아이콘 (48칸 격자, 선 굵기 2). 선=글자색, 포인트=--acc -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- 01 소화기 -->
+      <symbol id="i-ext" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 17v-4h8v4"/>
+        <path d="M19 9h11l-3 4"/>
+        <path d="M28 12c6 0 9 4 9 10v6"/>
+        <path d="M35 28h4l-1 5h-2z"/>
+        <rect x="16" y="17" width="16" height="25" rx="4" fill="var(--acc)"/>
+        <rect fill="var(--surface)" x="16" y="25" width="16" height="8"/>
+        <path d="M21 29h6"/>
+      </symbol>
+  
+      <!-- 02 다중이용업소 (비상구 유도등 + 문) -->
+      <symbol id="i-exit" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="11" y="5" width="26" height="9" rx="1.5" fill="var(--acc)"/>
+        <path d="M18 9.5h11M25.5 6.8l3.5 2.7-3.5 2.7" stroke="var(--surface)"/>
+        <rect fill="var(--surface)" x="13" y="18" width="22" height="24"/>
+        <path d="M13 18l11 3v19l-11 2z" fill="var(--acc)" fill-opacity=".35"/>
+        <circle cx="21" cy="31" r="1.2" fill="currentColor" stroke="none"/>
+        <path d="M7 42h34"/>
+      </symbol>
+
+      <!-- 다중이용업소 안전시설 탐색 (비상구 + 소화기). 판독기 i-exit와 구분용, 소화기는 i-ext를 축소해 항상 빨강 -->
+      <symbol id="i-exit-ext" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="5" width="22" height="8" rx="1.5" fill="var(--acc)"/>
+        <path d="M9 9h10M16.5 6.6l3 2.4-3 2.4" stroke="var(--surface)"/>
+        <rect fill="var(--surface)" x="6" y="17" width="18" height="25"/>
+        <path d="M6 17l9 2.6v20l-9 2.4z" fill="var(--acc)" fill-opacity=".35"/>
+        <circle cx="12.5" cy="30" r="1.1" fill="currentColor" stroke="none"/>
+        <path d="M2 42h44"/>
+        <g transform="translate(19.5 15.5) scale(0.63)" stroke-width="3.2">
+          <path d="M20 17v-4h8v4"/>
+          <path d="M19 9h11l-3 4"/>
+          <path d="M28 12c6 0 9 4 9 10v6"/>
+          <path d="M35 28h4l-1 5h-2z"/>
+          <rect x="16" y="17" width="16" height="25" rx="4" fill="#d93025"/>
+          <rect fill="var(--surface)" x="16" y="25" width="16" height="8"/>
+          <path d="M21 29h6"/>
+        </g>
+      </symbol>
+  
+      <!-- 03 법정기한 (알람시계) -->
+      <symbol id="i-alarm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 15a6.5 6.5 0 0 1 10-8z" fill="var(--acc)"/>
+        <path d="M41 15a6.5 6.5 0 0 0-10-8z" fill="var(--acc)"/>
+        <path d="M14 38l-3 4M34 38l3 4"/>
+        <circle fill="var(--surface)" cx="24" cy="26" r="14"/>
+        <path d="M24 18v8l6 4" stroke="var(--acc)" stroke-width="2.6"/>
+        <circle cx="24" cy="26" r="1.4" fill="currentColor" stroke="none"/>
+      </symbol>
+  
+      <!-- 04 자체점검 (점검표) -->
+      <symbol id="i-clip" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect fill="var(--surface)" x="11" y="10" width="26" height="32" rx="3"/>
+        <rect x="18" y="7" width="12" height="6" rx="2" fill="var(--acc)"/>
+        <path d="M16 21l2 2 4-4M25 21h7"/>
+        <path d="M16 29l2 2 4-4M25 29h7"/>
+        <rect x="16" y="35" width="5" height="3" rx=".5"/>
+        <path d="M25 37h5"/>
+      </symbol>
+  
+      <!-- 05 소방시설 도감 (색인 탭 도감) -->
+      <symbol id="i-index" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="34" y="11" width="6" height="7" rx="1.5" fill="var(--acc)"/>
+        <rect x="34" y="20" width="6" height="7" rx="1.5" fill="var(--acc)" fill-opacity=".6"/>
+        <rect x="34" y="29" width="6" height="7" rx="1.5" fill="var(--acc)" fill-opacity=".3"/>
+        <rect fill="var(--surface)" x="9" y="7" width="27" height="35" rx="2"/>
+        <path d="M14 7v35"/>
+        <rect x="19" y="14" width="12" height="7" rx="1" fill="var(--acc)"/>
+        <path d="M19 27h12M19 32h8"/>
+      </symbol>
+  
+      <!-- 06 유틸리티 (공구함) -->
+      <symbol id="i-toolbox" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect fill="var(--surface)" x="10" y="11" width="5" height="11" rx="1"/>
+        <path d="M12.5 14v2M12.5 18v2"/>
+        <path d="M34 22V11"/>
+        <rect x="32" y="6" width="4" height="6" rx="1" fill="var(--acc)"/>
+        <path d="M18 21v-4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4"/>
+        <rect x="6" y="21" width="36" height="20" rx="2.5" fill="var(--acc)"/>
+        <path d="M6 28h36"/>
+        <rect fill="var(--surface)" x="21" y="25.5" width="6" height="5" rx="1"/>
+      </symbol>
+  
+      <!-- 07 건축물대장 (도면 + 집) -->
+      <symbol id="i-plan" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect fill="var(--surface)" x="6" y="8" width="30" height="32" rx="2"/>
+        <path d="M11 15h12v10h-12zM23 20h6v12h-18v-7" stroke="var(--acc)"/>
+        <path d="M11 36h8"/>
+        <path fill="var(--surface)" d="M28 42V24l7-5 7 5v18z"/>
+        <rect x="32.5" y="34" width="5" height="8" fill="var(--acc)" stroke-width="2"/>
+        <path d="M25 42h20"/>
+      </symbol>
+
+      <!-- ── 하위 메뉴·이용 안내 ── -->
+      <!-- 다중이용업소 해당 여부 판독기 (가게 + 체크) -->
+      <symbol id="i-shopcheck" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="var(--surface)" d="M8 20v19h24V20"/>
+        <rect fill="var(--surface)" x="12" y="27" width="7" height="12"/>
+        <path d="M9 10h22l3 8H6z" fill="var(--acc)"/>
+        <path d="M6 18a3.5 3.5 0 0 0 7 0a3.5 3.5 0 0 0 7 0a3.5 3.5 0 0 0 7 0a3.5 3.5 0 0 0 7 0" fill="var(--acc)"/>
+        <path d="M15 10l-1 8M20 10v8M25 10l1 8" stroke="var(--surface)"/>
+        <path d="M4 39h24"/>
+        <circle cx="36" cy="34" r="8" fill="var(--acc)"/>
+        <path d="M32.5 34l2.5 2.5 4.5-5" stroke="var(--surface)" stroke-width="2.4"/>
+      </symbol>
+      <!-- 작동·종합 대상 판독기 (건물 + 체크) -->
+      <symbol id="i-bldcheck" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="var(--surface)" d="M9 42V8h20v34"/>
+        <g fill="var(--acc)" stroke="none"><rect x="13" y="12" width="4" height="4"/><rect x="21" y="12" width="4" height="4"/><rect x="13" y="19" width="4" height="4"/><rect x="21" y="19" width="4" height="4"/><rect x="13" y="26" width="4" height="4"/></g>
+        <path d="M5 42h24"/>
+        <circle cx="35" cy="34" r="8" fill="var(--acc)"/>
+        <path d="M31.5 34l2.5 2.5 4.5-5" stroke="var(--surface)" stroke-width="2.4"/>
+      </symbol>
+      <!-- 보고서 읽는법 (문서 + 형광펜) -->
+      <symbol id="i-highlight" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect fill="var(--surface)" x="8" y="5" width="25" height="35" rx="2"/>
+        <rect x="12" y="16.5" width="17" height="6" rx="1" fill="var(--acc)" fill-opacity=".45" stroke="none"/>
+        <path d="M13 12h15M13 19.5h15M13 27h15M13 33h9"/>
+        <path d="M31 36l11-11 3.5 3.5-11 11z" fill="var(--acc)"/>
+        <path d="M31 36l-2 5.5 5.5-2"/>
+      </symbol>
+      <!-- 바로가기 추가 (휴대폰 + 받기) -->
+      <symbol id="i-install" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect fill="var(--surface)" x="13" y="4" width="22" height="40" rx="3.5"/>
+        <path d="M21 8h6"/>
+        <path d="M24 15v14M18 23l6 6 6-6" stroke="var(--acc)" stroke-width="2.6"/>
+        <path d="M18 35h12" stroke="var(--acc)" stroke-width="2.6"/>
+      </symbol>
+      <!-- 테마 전환 (낮·밤 반반) -->
+      <symbol id="i-daynight" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 5v4M24 39v4M10.5 10.5l2.8 2.8M10.5 37.5l2.8-2.8M5 24h4"/>
+        <circle fill="var(--surface)" cx="24" cy="24" r="11"/>
+        <path d="M24 13a11 11 0 0 1 0 22z" fill="var(--acc)"/>
+      </symbol>
+      <!-- 결과 저장·D-day 알림 (알림 종) -->
+      <symbol id="i-bell" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 5v3"/>
+        <path fill="var(--surface)" d="M24 8c-7 0-11 5-11 12v8l-4 6h30l-4-6v-8c0-7-4-12-11-12z"/>
+        <path d="M20 38a4 4 0 0 0 8 0"/>
+        <circle cx="35" cy="11" r="5.5" fill="var(--acc)"/>
+      </symbol>
+      <!-- 참고용 안내 (i) -->
+      <symbol id="i-info" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle fill="var(--surface)" cx="24" cy="24" r="18"/>
+        <path d="M24 21v13" stroke="var(--acc)" stroke-width="3.2"/>
+        <circle cx="24" cy="14.5" r="2.2" fill="var(--acc)" stroke="none"/>
+      </symbol>
+      <!-- 글자 옆 작은 종 (알림판 제목·메인화면에 표시 버튼): 선만, 점은 --acc 없으면 글자색 -->
+      <symbol id="i-bell-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 5v3"/>
+        <path d="M24 8c-7 0-11 5-11 12v8l-4 6h30l-4-6v-8c0-7-4-12-11-12z"/>
+        <path d="M20 39a4 4 0 0 0 8 0"/>
+        <circle cx="35" cy="11" r="6" fill="var(--acc, currentColor)" stroke="none"/>
+      </symbol>
+      <!-- 글자 옆 작은 복사 (결과 복사 버튼): 겹친 종이 두 장 -->
+      <symbol id="i-copy-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 13V9a3 3 0 0 1 3-3h17a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3h-4"/>
+        <rect x="8" y="15" width="25" height="27" rx="3"/>
+      </symbol>
+      <!-- 근거 법령 칩의 바깥 링크 화살표 -->
+      <symbol id="i-link-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 34L34 14M19 14h15v15"/>
+      </symbol>
+      <!-- 상단 홈 버튼: 집 윤곽 -->
+      <symbol id="i-home-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 23L24 8l18 15"/>
+        <path d="M11 19v20a2 2 0 0 0 2 2h22a2 2 0 0 0 2-2V19"/>
+        <path d="M20 41V30h8v11"/>
+      </symbol>
+      <!-- 메인 화면 테마 버튼: 낮·밤 반반 (작은 크기용) -->
+      <symbol id="i-daynight-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 4v4M24 40v4M9.9 9.9l2.8 2.8M9.9 38.1l2.8-2.8M4 24h4"/>
+        <circle cx="24" cy="24" r="11"/>
+        <path d="M24 13a11 11 0 0 1 0 22z" fill="currentColor"/>
+      </symbol>
+      <!-- 기산일 선택: 날짜 하나를 찍은 달력 -->
+      <symbol id="i-pickday-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="7" y="10" width="34" height="31" rx="4"/>
+        <path d="M7 19h34M16 6v7M32 6v7"/>
+        <rect x="14" y="25" width="9" height="9" rx="1.5" fill="currentColor" stroke="none"/>
+      </symbol>
+      <!-- ── 글자 옆 작은 아이콘들 ── -->
+      <symbol id="i-search-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6">
+        <circle cx="21" cy="21" r="12"/>
+        <path d="M30 30l11 11"/>
+      </symbol>
+      <symbol id="i-phone-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+        <rect x="13" y="4" width="22" height="40" rx="4"/>
+        <path d="M24 14v14M18 22l6 6 6-6"/>
+      </symbol>
+      <symbol id="i-book-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+        <path d="M24 13c-4-3-10-4-17-3v28c7-1 13 0 17 3M24 13c4-3 10-4 17-3v28c-7-1-13 0-17 3M24 13v28"/>
+      </symbol>
+      <symbol id="i-mail-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+        <rect x="5" y="10" width="38" height="28" rx="3"/>
+        <path d="M7 13l17 13 17-13"/>
+      </symbol>
+      <symbol id="i-chat-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+        <path d="M8 10h32a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H20l-9 7v-7H8a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z"/>
+        <path d="M15 20h18M15 26h11"/>
+      </symbol>
+      <symbol id="i-image-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+        <rect x="5" y="8" width="38" height="32" rx="3"/>
+        <circle cx="16" cy="18" r="3.5"/>
+        <path d="M5 34l11-10 9 8 6-5 12 10"/>
+      </symbol>
+      <symbol id="i-info-sm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+        <circle cx="24" cy="24" r="18"/>
+        <path d="M24 22v11"/>
+        <circle cx="24" cy="15" r="2.4" fill="currentColor" stroke="none"/>
+      </symbol>
+      <!-- 일구가 드나드는 집 (애니메이션 소품) -->
+      <symbol id="i-doghouse" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+        <path fill="var(--surface)" d="M9 21v21h30V21"/>
+        <path d="M4 24L24 6l20 18z" fill="var(--acc)"/>
+        <path d="M18 42v-8a6 6 0 0 1 12 0v8z" fill="currentColor"/>
+        <path d="M4 42h40"/>
+      </symbol>
+      <!-- 보조자 몇 명 (사람 셋 + 물음표) -->
+      <symbol id="i-people" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle fill="var(--surface)" cx="8.5" cy="24" r="4"/>
+        <path fill="var(--surface)" d="M2 42v-4a6.5 6.5 0 0 1 13 0v4z"/>
+        <circle fill="var(--surface)" cx="33.5" cy="24" r="4"/>
+        <path fill="var(--surface)" d="M27 42v-4a6.5 6.5 0 0 1 13 0v4z"/>
+        <circle fill="var(--surface)" cx="21" cy="20" r="5.5"/>
+        <path fill="var(--surface)" d="M11.5 42v-4.5a9.5 9.5 0 0 1 19 0V42z"/>
+        <!-- 안전모: 테마와 무관하게 항상 노랑 -->
+        <path fill="#f7b500" d="M4.300 23.500a4.200 4.700 0 0 1 8.400 0zM29.300 23.500a4.200 4.700 0 0 1 8.400 0zM15.200 19.500a5.800 6.500 0 0 1 11.600 0z"/>
+        <path d="M3 23.500h11M28 23.500h11M13.500 19.500h15M21 13v3"/>
+        <path d="M36.500 6.500a4 4 0 1 1 6 3.400c-1.400.9-2 1.500-2 2.700" stroke-width="2.800"/>
+        <circle cx="40.500" cy="16.600" r="1.700" fill="currentColor" stroke="none"/>
+      </symbol>
+      <!-- 참고 사이트 (지구 + 화살표) -->
+      <symbol id="i-globe" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="22" cy="22" r="16" fill="var(--surface)"/>
+        <path d="M22 6c-9 9-9 23 0 32c9-9 9-23 0-32z" fill="var(--acc)" fill-opacity=".35"/>
+        <path d="M6 22h32M9 13.5h26M9 30.5h26"/>
+        <path d="M27 26l15 6-6.5 2.5L33 41z" fill="var(--acc)"/>
+      </symbol>
+    </defs>
+  </svg>
+  <canvas id="sakuraCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: none;"></canvas>
+  <!-- Google Tag Manager (noscript) — devMode면 출력 안 함 -->
+  <script>if (!window.__analyticsDisabled) document.write('<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MPVSSTJH" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>');</script>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <div id="intro-video-overlay" class="intro-video-overlay hidden" aria-modal="true" role="dialog" aria-label="소개 영상">
+    <button id="intro-video-close" class="intro-video-close" type="button" aria-label="소개 영상 건너뛰기">Skip</button>
+    <iframe id="intro-video-frame" class="intro-video-frame" title="소개 영상" allow="autoplay; fullscreen"></iframe>
+  </div>
+
+  <section id="screen-home" class="screen active">
+    <div class="home-header">
+      <div class="home-header-left">
+        <div class="home-badge">FIRE SAFETY ASSISTANT</div>
+        <h1 class="home-title">예방업무 <span>어시스턴트</span></h1>
+        <div id="home-meta" class="home-meta"></div>
+      </div>
+      <div class="home-header-right">
+        <div class="home-header-actions" style="display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;">
+        <button id="ilgu-summon-btn" class="ilgu-summon-btn" type="button" aria-label="일구 부르기" title="일구 부르기" hidden style="width:34px;height:34px;min-width:34px;min-height:34px;border:1px solid transparent;border-radius:50%;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;overflow:visible;cursor:pointer;">
+            <img class="ilgu-summon-face" src="./assets/pets/mailpup/summon-face.png" alt="" aria-hidden="true" style="width:30px;height:30px;display:block;object-fit:contain;pointer-events:none;">
+          </button>
+          <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="테마 전환" style="position:static;top:auto;right:auto;flex-shrink:0;"></button>
+        </div>
+        <p class="home-desc officer-only">예방 실무를 스마트하게 해결하는<br>가장 직관적인 실무형 도우미</p>
+        <p class="home-desc citizen-only">우리 건물 소방 업무,<br>궁금한 것만 골라 보세요</p>
+        <button id="mode-switch" class="mode-switch dev-only" type="button" role="switch" aria-label="소방관용 화면"></button>
+      </div>
+    </div>
+
+    <div id="home-reply-card" class="home-reply-card hidden">
+      <span class="home-reply-text">보내주신 의견에 답변이 왔어요</span>
+      <button id="home-reply-open" class="home-reply-btn is-primary" type="button">보기</button>
+      <button id="home-reply-dismiss" class="home-reply-btn" type="button">닫기</button>
+    </div>
+
+    <div class="home-search-wrap">
+      <!-- 픽셀 일구(이벤트성): 바로 아래 칸(이벤트 띠, 없으면 검색창)을 딛고 선다 -->
+      <div class="home-ilgu-stand">
+        <button id="home-ilgu" class="home-ilgu" type="button" aria-label="일구"><canvas id="home-ilgu-canvas" width="120" height="72"></canvas></button>
+      </div>
+      <!-- 감사 이벤트 띠: 응모했거나 마감되면 안 보임 -->
+      <button id="home-event-strip" class="home-event-strip officer-only hidden" type="button">
+        <b id="home-event-dday" class="pn-event-dday"></b>
+        <span class="home-event-text"><span class="home-event-who">이 앱을 쓰는 분이라면 누구나!</span> <span>커피 기프티콘 이벤트</span></span>
+        <span class="ev-entry-go">응모하기 ›</span>
+      </button>
+      <div class="home-search-inner citizen-only">
+        <span class="home-search-icon"><svg class="ic-inline" aria-hidden="true"><use href="#i-search-sm"/></svg></span>
+        <input id="citizen-find" class="home-search-input" type="search" placeholder="무엇이 궁금하세요? (예: 경보기, 보고서)" autocomplete="off" spellcheck="false" aria-label="메뉴 찾기">
+      </div>
+      <div class="home-search-inner officer-only">
+        <span class="home-search-icon"><svg class="ic-inline" aria-hidden="true"><use href="#i-search-sm"/></svg></span>
+        <input id="home-search-input" class="home-search-input" type="search" placeholder="기능 검색... (예: 보조자, 부적합, 점검)" autocomplete="off" spellcheck="false">
+        <button id="home-search-clear" class="home-search-clear hidden" type="button" aria-label="지우기">✕</button>
+      </div>
+      <ul id="home-search-results" class="home-search-results hidden"></ul>
+    </div>
+
+    <div id="citizen-menu" class="citizen-menu citizen-only"></div>
+
+    <div class="menu-grid officer-only">
+      <div class="menu-left">
+        <button id="open-explorer" class="menu-card" type="button">
+          <div class="menu-icon ic-art"><svg class="ic a-fire" aria-hidden="true"><use href="#i-ext"/></svg></div>
+          <div class="menu-text">
+            <div class="mt-num">01</div>
+            <div class="mt-title">소방시설 탐색기</div>
+            <div class="mt-desc">건물 정보 입력 후 의무 설치 소방시설 도출</div>
+          </div>
+        </button>
+
+        <button id="open-multiuse-decoder" class="menu-card" type="button">
+          <div class="menu-icon ic-art"><svg class="ic a-green" aria-hidden="true"><use href="#i-exit"/></svg></div>
+          <div class="menu-text">
+            <div class="mt-num">02</div>
+            <div class="mt-title">다중이용업소 탐색기</div>
+            <div class="mt-desc">해당 여부 판정·설치 안전시설 확인</div>
+          </div>
+        </button>
+
+        <button id="open-date-calculator" class="menu-card" type="button">
+          <div class="menu-icon ic-art"><svg class="ic a-blue" aria-hidden="true"><use href="#i-alarm"/></svg></div>
+          <div class="menu-text">
+            <div class="mt-num">03</div>
+            <div class="mt-title">법정기한 계산기</div>
+            <div class="mt-desc">자체점검·선임·부적합 조치기한 계산</div>
+          </div>
+        </button>
+
+        <button id="open-report-guide" class="menu-card" type="button">
+          <div class="menu-icon ic-art"><svg class="ic a-amber" aria-hidden="true"><use href="#i-clip"/></svg></div>
+          <div class="menu-text">
+            <div class="mt-num">04</div>
+            <div class="mt-title">자체점검 가이드</div>
+            <div class="mt-desc">자체점검 대상 판정·보고서 작성·읽기 안내</div>
+          </div>
+        </button>
+
+        <button id="open-facilities" class="menu-card" type="button">
+          <div class="menu-icon ic-art"><svg class="ic a-purple" aria-hidden="true"><use href="#i-index"/></svg></div>
+          <div class="menu-text">
+            <div class="mt-num">05</div>
+            <div class="mt-title">소방시설 도감</div>
+            <div class="mt-desc">소방시설별 개요·종류·구성·설치기준</div>
+          </div>
+        </button>
+
+        <button id="open-occupancy-calculator" class="menu-card" type="button">
+          <div class="menu-icon ic-art"><svg class="ic a-amber" aria-hidden="true"><use href="#i-toolbox"/></svg></div>
+          <div class="menu-text">
+            <div class="mt-num">06</div>
+            <div class="mt-title">유틸리티 도구함</div>
+            <div class="mt-desc">수용인원·소방안전관리보조자 선임인원 계산</div>
+          </div>
+        </button>
+
+        <button id="open-building-register" class="menu-card" type="button">
+          <div class="menu-icon ic-art"><svg class="ic a-blue" aria-hidden="true"><use href="#i-plan"/></svg></div>
+          <div class="menu-text">
+            <div class="mt-num">07</div>
+            <div class="mt-title">건축물대장 조회</div>
+            <div class="mt-desc">주소로 연면적·용도·층수·사용승인일 바로 확인</div>
+          </div>
+        </button>
+
+        <button id="open-sites" class="menu-card dev-only" type="button">
+          <div class="menu-icon ic-art"><svg class="ic a-green" aria-hidden="true"><use href="#i-globe"/></svg></div>
+          <div class="menu-text">
+            <div class="mt-num">08</div>
+            <div class="mt-title">참고 사이트</div>
+            <div class="mt-desc">홍보자료·소방교육·법령 등 업무에 쓰는 사이트</div>
+          </div>
+        </button>
+
+      </div>
+
+      <div class="menu-right" id="home-reminders"></div>
+      <!-- 숨김 버튼: JS 리스너용 (자체점검 가이드 통합 전까지 유지) -->
+      <button id="open-inspection-decoder" style="display:none;" type="button" aria-hidden="true"></button>
+    </div>
+
+    <div id="home-weather" class="home-weather"></div>
+
+    <div class="home-bottom-btns">
+      <button id="open-install-guide" class="shortcut-add-btn" type="button">
+        <svg class="ic-inline" aria-hidden="true"><use href="#i-phone-sm"/></svg> <span id="install-card-desc">바로가기 추가</span>
+      </button>
+      <button id="open-guide" class="shortcut-add-btn officer-only" type="button">
+        <svg class="ic-inline" aria-hidden="true"><use href="#i-book-sm"/></svg> 이용 안내
+      </button>
+      <button id="open-contact" class="shortcut-add-btn" type="button">
+        <svg class="ic-inline" aria-hidden="true"><use href="#i-chat-sm"/></svg> 의견 보내기
+      </button>
+    </div>
   </section>
-  <section>
-    <h2>다음부터 바로 여는 방법</h2>
-    <ol data-for="app" hidden>
-      <li><b>새 주소로 이동</b>을 누르면 인터넷 브라우저에서 열립니다.</li>
-      <li>브라우저 메뉴(⋮)에서 <b>홈 화면에 추가</b>를 누릅니다.</li>
-      <li>앞으로는 새로 생긴 아이콘으로 엽니다. 지금 이 앱은 예전 앱이라 지워도 됩니다.</li>
-    </ol>
-    <ol data-for="android" hidden>
-      <li><b>새 주소로 이동</b>을 누릅니다.</li>
-      <li>브라우저 메뉴(⋮ 또는 ≡)에서 <b>홈 화면에 추가</b>를 누릅니다.</li>
-      <li>예전에 추가한 아이콘과 즐겨찾기는 지웁니다.</li>
-    </ol>
-    <ol data-for="ios" hidden>
-      <li><b>새 주소로 이동</b>을 누릅니다.</li>
-      <li>공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고릅니다.</li>
-      <li>예전에 추가한 아이콘과 즐겨찾기는 지웁니다.</li>
-    </ol>
-    <ol data-for="pc">
-      <li><b>새 주소로 이동</b>을 누릅니다.</li>
-      <li>새 화면에서 <b>Ctrl + D</b>를 눌러 즐겨찾기에 추가합니다.</li>
-      <li>예전 즐겨찾기는 지웁니다.</li>
-    </ol>
+
+  <!-- 관계인용 안내 (한 화면에 한 칸씩, 내용은 citizen.js) -->
+  <section id="screen-citizen" class="screen">
+    <div class="topbar">
+      <button class="back-btn" type="button" aria-label="뒤로">←</button>
+      <span id="citizen-title" class="tb-title"></span>
+      <select id="citizen-jump" class="cz-jump" aria-label="다른 칸으로"></select>
+    </div>
+    <div id="citizen-view" class="scroll-content"></div>
+    <div class="cz-nav">
+      <button id="citizen-prev" class="btn btn-ghost" type="button">이전</button>
+      <button id="citizen-next" class="btn btn-primary" type="button">다음</button>
+    </div>
   </section>
-</main>
-<script>
-  // 옛 하위 주소(/fireapp/ilgu/..., ?citizen 등)로 들어오면 새 주소의 같은 화면으로 연결
-  (function () {
-    var m = location.pathname.match(/^\/fireapp\/(.*)$/);
-    document.getElementById('go').href = 'https://fire-assistant.github.io/app/' + (m ? m[1] : '') + location.search + location.hash;
-  })();
-  document.getElementById('go').addEventListener('click', function () {
-    if (window.gtag) gtag('event', 'old_site_go_new');   // 안내를 보고 실제로 옮겨 간 사람 수
-  });
-  // 기기에 맞는 방법만 보여 준다 (wv = 설치한 예전 앱 안)
-  (function () {
-    var ua = navigator.userAgent;
-    var kind = /; wv\)/.test(ua) && !/KAKAOTALK|NAVER|Instagram|FB_IAB/i.test(ua) ? 'app' : /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod/i.test(ua) ? 'ios' : 'pc';
-    document.querySelectorAll('ol[data-for]').forEach(function (o) { o.hidden = o.dataset.for !== kind; });
-  })();
-  // 이 기기에 남아 있는 제출기한 알림을 보여 준다 (읽기만 하고 지우거나 보내지 않음)
-  (function () {
-    var list;
-    try { list = JSON.parse(localStorage.getItem('fire_safety_reminders') || '[]'); } catch (e) { return; }
-    if (!Array.isArray(list) || !list.length) return;
-    var types = { inspect_report: '자체점검', fire_safety_manager: '소방안전관리자 선임', fire_safety_assistant_manager: '소방안전관리보조자 선임', hazardous_material_manager: '위험물안전관리자 선임', noncompliance_action: '부적합 조치기한', manual: '직접 입력' };
-    var ul = document.getElementById('saved-list');
-    list.forEach(function (r) {
-      var act = r.type === 'noncompliance_action';
-      var li = document.createElement('li'), name = document.createElement('b');
-      name.textContent = r.objectName || '이름 없음';
-      li.appendChild(name);
-      var parts = [types[r.type] || '알림'];
-      if (r.secondDeadline) parts.push((act ? '이행완료기한 ' : '선임기한 ') + r.deadline, (act ? '완료신고기한 ' : '선임신고기한 ') + r.secondDeadline);
-      else parts.push('마감일 ' + r.deadline);
-      if (r.note) parts.push(r.note);
-      li.appendChild(document.createTextNode(parts.join(' · ')));
-      ul.appendChild(li);
-    });
-    document.getElementById('saved').hidden = false;
-  })();
-  document.getElementById('copy').addEventListener('click', function () {
-    var btn = this, addr = document.querySelector('.addr');
-    function done() { btn.textContent = '복사했습니다'; setTimeout(function () { btn.textContent = '주소 복사'; }, 2000); }
-    function manual() {   // 복사 권한이 없는 옛 앱: 주소를 선택해 준다
-      var r = document.createRange(); r.selectNodeContents(addr);
-      var s = getSelection(); s.removeAllRanges(); s.addRange(r);
-      if (document.execCommand('copy')) done(); else btn.textContent = '위 주소를 길게 눌러 복사하세요';
+
+  <section id="screen-sites" class="screen">
+    <div class="topbar">
+      <button class="back-btn" type="button" aria-label="뒤로">←</button>
+      <span class="tb-title">참고 사이트</span>
+    </div>
+    <div class="scroll-content">
+      <div class="site-list">
+        <a href="./ilgu/index.html"><b>일구의 화재예방</b><small>소방교육 일정, 홍보자료 (만드는 중)</small></a>
+        <a href="https://www.law.go.kr" target="_blank" rel="noopener"><b>국가법령정보센터</b><small>소방 법령과 화재안전기준 찾기</small></a>
+        <a href="https://www.nfa.go.kr" target="_blank" rel="noopener"><b>소방청</b><small>공지와 정책 자료</small></a>
+        <a href="https://www.kfsi.or.kr" target="_blank" rel="noopener"><b>한국소방안전원</b><small>소방안전관리자 교육과 자격</small></a>
+        <a href="https://www.eais.go.kr" target="_blank" rel="noopener"><b>세움터</b><small>건축물대장 발급</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-explorer-year" class="screen">
+    <div class="topbar">
+      <button id="back-from-explorer-year" class="back-btn" type="button">←</button>
+      <span class="tb-title">소방시설 탐색기 (연도별)</span>
+      <button id="explorer-year-law-chip" type="button" class="law-link-chip" data-law-key="explorer-year-post" title="근거 법령 안내">근거 법령<svg class="lk-arr" aria-hidden="true"><use href="#i-link-sm"/></svg></button>
+    </div>
+
+    <div id="year-prog-wrap" class="wiz-prog-wrap">
+      <ol class="phase-steps" id="year-phase-steps">
+        <li><span class="ph-dot"></span><span class="ph-label">용도</span></li>
+        <li><span class="ph-dot"></span><span class="ph-label">규모</span></li>
+        <li><span class="ph-dot"></span><span class="ph-label">특수조건</span></li>
+        <li><span class="ph-dot"></span><span class="ph-label">결과</span></li>
+      </ol>
+    </div>
+
+    <div class="scroll-content">
+      <section id="year-question-card" class="wq-card">
+        <p id="year-question-kicker" class="wq-label">QUESTION 1</p>
+        <h2 id="year-question-title" class="wq-title"></h2>
+        <p id="year-question-help" class="wq-sub"></p>
+        <div id="year-question-input"></div>
+        <div class="w-nav">
+          <button id="year-prev-btn" class="btn btn-ghost" type="button">이전</button>
+          <button id="year-next-btn" class="btn btn-primary" type="button">다음</button>
+        </div>
+      </section>
+
+      <section id="year-result-card" class="result-card hidden">
+        <div class="rc-grade g-sp">판정 결과 (연도별)</div>
+        <div id="year-result-summary" class="info-box blue"></div>
+        <div class="info-box amber">
+          <div class="ib-title">참고</div>
+          건축허가일 기준으로 시행 중이던 법령을 적용한 참고 결과입니다. 실제 적용은 소방관계법규 및 현장 확인을 통한 면밀한 검토가 필요합니다.
+        </div>
+        <div class="result-two-col">
+          <div class="result-col-a">
+            <p class="section-label">설치 필요한 소방시설</p>
+            <p style="font-size:12px;opacity:0.55;margin:-6px 0 8px;">각 항목을 누르면 상세 설명을 볼 수 있습니다.</p>
+            <div id="year-required-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+            <div id="year-extra-items-section" class="hidden">
+              <p class="section-label" style="margin-top:16px;">기타</p>
+              <div id="year-extra-items-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+          </div>
+          <div class="result-col-b">
+            <p class="section-label">소방시설 설치 이유</p>
+            <div id="year-criteria-list"></div>
+            <p class="section-label">설치 제외·대체 안내</p>
+            <div id="year-exception-list"></div>
+          </div>
+        </div>
+        <button id="year-explorer-copy-result-btn" class="btn btn-ghost explorer-copy-btn" type="button"><svg class="ic-inline" aria-hidden="true"><use href="#i-copy-sm"/></svg> <span>결과 복사</span></button>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button id="year-open-multiuse-safety" class="btn btn-primary hidden" type="button" style="flex:1;">안전시설 확인</button>
+          <button id="year-result-prev-btn" class="btn btn-ghost" type="button" style="flex:1;">이전</button>
+          <button id="year-restart-btn" class="btn btn-ghost" type="button" style="flex:1;margin-top:0;">다시 입력</button>
+        </div>
+        <p class="result-feedback-row">판정이 이상한가요? <button id="year-result-feedback" class="result-feedback-link" type="button">의견 보내기</button></p>
+      </section>
+
+      <section id="year-multiuse-safety-card" class="result-card hidden">
+        <div class="rc-grade g-sp">다중이용업소 안전시설</div>
+        <div id="year-multiuse-safety-summary" class="info-box blue"></div>
+
+        <p class="section-label">설치해야 하는 안전시설</p>
+        <div id="year-multiuse-required-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+        <div id="year-multiuse-extra-section" class="hidden">
+          <p class="section-label">그 밖의 안전시설</p>
+          <div id="year-multiuse-extra-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <div id="year-multiuse-etc-section" class="hidden">
+          <p class="section-label">기타</p>
+          <div id="year-multiuse-etc-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <p class="section-label">안전시설 설치 근거</p>
+        <div id="year-multiuse-reason-list"></div>
+
+        <div id="year-multiuse-transitional-notes"></div>
+
+        <button id="year-multiuse-copy-result-btn" class="btn btn-ghost explorer-copy-btn" type="button"><svg class="ic-inline" aria-hidden="true"><use href="#i-copy-sm"/></svg> <span>결과 복사</span></button>
+        <div class="w-nav">
+          <button id="year-back-to-main-result" class="btn btn-primary" type="button">기본 결과로</button>
+          <button id="year-restart-from-multiuse" class="btn btn-ghost" type="button">다시 입력</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section id="screen-explorer" class="screen">
+    <div class="topbar">
+      <button id="back-from-explorer" class="back-btn" type="button">←</button>
+      <span id="explorer-title" class="tb-title">소방시설 탐색기</span>
+      <span id="explorer-mode-badge" class="hidden" style="margin-left:8px;"></span>
+      <button id="explorer-law-chip" type="button" class="law-link-chip hidden" title="근거 법령 안내">근거 법령<svg class="lk-arr" aria-hidden="true"><use href="#i-link-sm"/></svg></button>
+    </div>
+
+    <div id="explorer-prog-wrap" class="wiz-prog-wrap">
+      <ol class="phase-steps" id="phase-steps">
+        <li><span class="ph-dot"></span><span class="ph-label">용도</span></li>
+        <li><span class="ph-dot"></span><span class="ph-label">규모</span></li>
+        <li><span class="ph-dot"></span><span class="ph-label">특수조건</span></li>
+        <li><span class="ph-dot"></span><span class="ph-label">결과</span></li>
+      </ol>
+    </div>
+
+    <div class="scroll-content">
+      <section id="question-card" class="wq-card">
+        <p id="question-kicker" class="wq-label"></p>
+        <h2 id="question-title" class="wq-title"></h2>
+        <p id="question-help" class="wq-sub"></p>
+        <div id="question-input"></div>
+
+        <div class="w-nav">
+          <button id="prev-step" class="btn btn-ghost" type="button">이전</button>
+          <button id="next-step" class="btn btn-primary" type="button">다음</button>
+        </div>
+      </section>
+
+      <section id="result-card" class="result-card hidden">
+        <div class="rc-grade g-sp">판정 결과</div>
+        <div id="result-summary" class="info-box blue"></div>
+        <div class="info-box amber">
+          <div class="ib-title">참고</div>
+          이 결과는 입력한 수치를 통해 대략적으로 나온 결과값입니다. 지금 표시되는 소방시설들은 현재 법을 기준으로 적용돼 있습니다.<br>건축허가 연도에 따라 설치되는 소방시설이 다릅니다. 실제 적용은 소방관련법규 및 현장 확인 등을 통한 면밀한 검토가 필요합니다.
+        </div>
+
+        <div class="result-two-col">
+          <div class="result-col-a">
+            <p class="section-label">설치 필요한 소방시설</p>
+            <p style="font-size:12px;opacity:0.55;margin:-6px 0 8px;">각 항목을 누르면 상세 설명을 볼 수 있습니다.</p>
+            <div id="required-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+            <div id="extra-items-section" class="hidden">
+              <p class="section-label" style="margin-top:16px;">기타</p>
+              <div id="extra-items-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+          </div>
+          <div class="result-col-b">
+            <p class="section-label">소방시설 설치 이유</p>
+            <div id="criteria-list"></div>
+            <p class="section-label">설치 제외·대체 안내</p>
+            <div id="exception-list"></div>
+          </div>
+        </div>
+
+        <button id="explorer-copy-result-btn" class="btn btn-ghost explorer-copy-btn" type="button"><svg class="ic-inline" aria-hidden="true"><use href="#i-copy-sm"/></svg> <span>결과 복사</span></button>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button id="open-multiuse-safety" class="btn btn-primary hidden" type="button" style="flex:1;">안전시설 확인</button>
+          <button id="result-back-to-select" class="btn btn-ghost" type="button" style="flex:1;">이전</button>
+          <button id="restart-explorer" class="btn btn-ghost" type="button" style="flex:1;margin-top:0;">다시 입력</button>
+        </div>
+      </section>
+
+      <section id="multiuse-safety-card" class="result-card hidden">
+        <div class="rc-grade g-sp">다중이용업소 안전시설</div>
+        <div id="multiuse-safety-summary" class="info-box blue"></div>
+
+        <p class="section-label">설치해야 하는 안전시설</p>
+        <div id="multiuse-required-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+        <div id="multiuse-extra-section" class="hidden">
+          <p class="section-label">그 밖의 안전시설</p>
+          <div id="multiuse-extra-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <div id="multiuse-etc-section" class="hidden">
+          <p class="section-label">기타</p>
+          <div id="multiuse-etc-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <p class="section-label">안전시설 설치 근거</p>
+        <div id="multiuse-reason-list"></div>
+
+        <div id="multiuse-transitional-notes"></div>
+
+        <button id="multiuse-copy-result-btn" class="btn btn-ghost explorer-copy-btn" type="button"><svg class="ic-inline" aria-hidden="true"><use href="#i-copy-sm"/></svg> <span>결과 복사</span></button>
+        <div class="w-nav">
+          <button id="back-to-main-result" class="btn btn-primary" type="button">기본 결과로</button>
+          <button id="restart-explorer-from-multiuse" class="btn btn-ghost" type="button">다시 입력</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section id="screen-report-guide" class="screen">
+    <div class="topbar">
+      <button id="back-from-report-guide" class="back-btn" type="button">←</button>
+      <span id="report-guide-title" class="tb-title">자체점검 가이드</span>
+      <button id="report-guide-law-chip" type="button" class="law-link-chip hidden" data-law-key="report-guide" title="근거 법령 안내">근거 법령<svg class="lk-arr" aria-hidden="true"><use href="#i-link-sm"/></svg></button>
+    </div>
+    <div id="report-guide-content" class="rg-outer"></div>
+  </section>
+
+  <section id="screen-guide" class="screen">
+    <div class="topbar">
+      <button id="back-from-guide" class="back-btn" type="button">←</button>
+      <span class="tb-title">이용 안내</span>
+    </div>
+    <div class="scroll-content">
+
+      <!-- Hero -->
+      <div class="guide-hero">
+        <div>
+          <div class="guide-hero-kicker">HOW TO USE</div>
+          <h2 class="guide-hero-title">7가지 도구, 이렇게 쓰세요</h2>
+          <p class="guide-hero-desc">각 기능을 탭하면 사용법과 주의사항을 확인할 수 있습니다.</p>
+        </div>
+        <div class="guide-hero-btns">
+          <button id="open-intro-video" class="guide-intro-video-btn" type="button">소개 영상 보기</button>
+          <button id="open-dev-letter" class="guide-intro-video-btn" type="button" hidden>개발자 이야기</button>
+        </div>
+      </div>
+
+      <!-- Tool cards -->
+      <div class="guide-tool-list">
+
+        <!-- 01 소방시설 탐색기 -->
+        <details class="guide-tool-card">
+          <summary class="guide-tool-summary">
+            <div class="guide-tool-icon ic-art"><svg class="ic a-fire" aria-hidden="true"><use href="#i-ext"/></svg></div>
+            <div class="guide-tool-meta">
+              <span class="guide-tool-num">01</span>
+              <span class="guide-tool-title">소방시설 탐색기</span>
+            </div>
+            <span class="guide-tool-chevron">›</span>
+          </summary>
+          <div class="guide-tool-body">
+            <p class="guide-tool-desc">건물 조건을 입력하면 설치 의무가 있는 소방시설 목록을 확인하고, 시설명을 눌러 역할·설치 위치·주의사항 등 상세 내용을 볼 수 있습니다.</p>
+            <div class="guide-steps">
+              <div class="guide-step"><span class="gs-num">1</span><span>건물 용도·건축허가일 등 기본 조건 선택</span></div>
+              <div class="guide-step"><span class="gs-num">2</span><span>연면적·층수·지하층 등 세부 조건 질문에 차례로 답하기</span></div>
+              <div class="guide-step"><span class="gs-num">3</span><span>결과에서 <strong>설치 필요 시설</strong>, <strong>제외·검토 시설</strong>, <strong>판정 이유</strong>를 확인하고 시설명을 눌러 상세 설명 보기</span></div>
+            </div>
+            <div class="guide-tip">결과 목록은 보고서의 소방시설 현황과 비교할 기준을 잡는 데 쓰고, 낯선 시설은 항목을 눌러 어떤 시설인지 먼저 확인하면 좋습니다. 결과 아래 <span class="tip-btn"><svg class="ic-inline" aria-hidden="true"><use href="#i-copy-sm"/></svg> 결과 복사</span> 버튼으로 판정 내용을 메모·보고서에 바로 붙여넣을 수 있습니다.</div>
+          </div>
+        </details>
+
+        <!-- 02 다중이용업소 탐색기 -->
+        <details class="guide-tool-card">
+          <summary class="guide-tool-summary">
+            <div class="guide-tool-icon ic-art"><svg class="ic a-green" aria-hidden="true"><use href="#i-exit"/></svg></div>
+            <div class="guide-tool-meta">
+              <span class="guide-tool-num">02</span>
+              <span class="guide-tool-title">다중이용업소 탐색기</span>
+            </div>
+            <span class="guide-tool-chevron">›</span>
+          </summary>
+          <div class="guide-tool-body">
+            <p class="guide-tool-desc">업종과 영업장 조건을 입력하면 다중이용업소 해당 여부와 필요한 안전시설을 확인합니다.</p>
+            <div class="guide-steps">
+              <div class="guide-step"><span class="gs-num">1</span><span>업종 선택 — 음식점·노래연습장·PC방·고시원 등</span></div>
+              <div class="guide-step"><span class="gs-num">2</span><span>면적·층수·영업 형태·구획 여부 등 조건 질문에 답하기</span></div>
+              <div class="guide-step"><span class="gs-num">3</span><span>판정 결과, 근거, <strong>설치해야 할 안전시설 목록</strong> 확인</span></div>
+            </div>
+            <div class="guide-tip">동일 업종이라도 영업장 면적·층·복층 여부에 따라 결과가 달라질 수 있습니다. 결과 아래 <span class="tip-btn"><svg class="ic-inline" aria-hidden="true"><use href="#i-copy-sm"/></svg> 결과 복사</span> 버튼으로 판정 내용을 메모·보고서에 바로 붙여넣을 수 있습니다.</div>
+          </div>
+        </details>
+
+        <!-- 03 법정기한 계산기 -->
+        <details class="guide-tool-card">
+          <summary class="guide-tool-summary">
+            <div class="guide-tool-icon ic-art"><svg class="ic a-blue" aria-hidden="true"><use href="#i-alarm"/></svg></div>
+            <div class="guide-tool-meta">
+              <span class="guide-tool-num">03</span>
+              <span class="guide-tool-title">법정기한 계산기</span>
+            </div>
+            <span class="guide-tool-chevron">›</span>
+          </summary>
+          <div class="guide-tool-body">
+            <p class="guide-tool-desc">자체점검 제출기한, 소방안전관리자·보조자 선임기한, 부적합 조치기한을 자동으로 계산합니다.</p>
+            <div class="guide-steps">
+              <div class="guide-step"><span class="gs-num">1</span><span>상단 탭에서 계산 유형 선택 — 자체점검 / 안전관리자 / 보조자 / 부적합조치</span></div>
+              <div class="guide-step"><span class="gs-num">2</span><span>점검일·해임일·사용승인일·보고일 등 필요한 기준일 입력</span></div>
+              <div class="guide-step"><span class="gs-num">3</span><span>결과 확인 후 <strong>"메인화면에 표시"</strong>로 알림판에 저장</span></div>
+            </div>
+            <div class="guide-tip">알림판에 저장하면 D-7 이내 기한이 빨간색으로 강조됩니다. 결과 아래 <span class="tip-btn"><svg class="ic-inline" aria-hidden="true"><use href="#i-copy-sm"/></svg> 결과 복사</span> 버튼으로 계산 내용을 메모·보고서에 바로 붙여넣을 수 있습니다.</div>
+          </div>
+        </details>
+
+        <!-- 04 자체점검 가이드 -->
+        <details class="guide-tool-card">
+          <summary class="guide-tool-summary">
+            <div class="guide-tool-icon ic-art"><svg class="ic a-amber" aria-hidden="true"><use href="#i-clip"/></svg></div>
+            <div class="guide-tool-meta">
+              <span class="guide-tool-num">04</span>
+              <span class="guide-tool-title">자체점검 가이드</span>
+            </div>
+            <span class="guide-tool-chevron">›</span>
+          </summary>
+          <div class="guide-tool-body">
+            <p class="guide-tool-desc">자체점검 대상 여부 판정과 실시결과 보고서 읽기·작성 방법을 안내합니다.</p>
+            <div class="guide-steps">
+              <div class="guide-step"><span class="gs-num">1</span><span>첫 화면에서 <strong>대상 판독기</strong> 또는 <strong>보고서 읽는법</strong> 선택</span></div>
+              <div class="guide-step"><span class="gs-num">2</span><span>보고서 읽는법은 표지(1p)·대상물정보(2p)·소방시설선택(3p)·점검표(4~8p)를 탭으로 이동</span></div>
+              <div class="guide-step"><span class="gs-num">3</span><span>보고서 화면은 모바일에서 두 손가락 확대가 가능하고, 항목 탭 시 작성 방법과 읽는 요령 표시</span></div>
+            </div>
+            <div class="guide-tip">작은 글씨가 많은 보고서 이미지는 확대해서 보고, 3p에서 등급·시설을 선택하면 관련 점검표 항목만 좁혀 볼 수 있습니다.</div>
+          </div>
+        </details>
+
+        <!-- 05 소방시설 도감 -->
+        <details class="guide-tool-card">
+          <summary class="guide-tool-summary">
+            <div class="guide-tool-icon ic-art"><svg class="ic a-purple" aria-hidden="true"><use href="#i-index"/></svg></div>
+            <div class="guide-tool-meta">
+              <span class="guide-tool-num">05</span>
+              <span class="guide-tool-title">소방시설 도감</span>
+            </div>
+            <span class="guide-tool-chevron">›</span>
+          </summary>
+          <div class="guide-tool-body">
+            <p class="guide-tool-desc">소방시설별 개요·종류·구성·설치기준을 한눈에 확인합니다. 탐색기나 보고서에서 모르는 시설이 나왔을 때 바로 찾아볼 수 있습니다.</p>
+            <div class="guide-steps">
+              <div class="guide-step"><span class="gs-num">1</span><span>목록에서 시설 선택 — 소화기·스프링클러·감지기·유도등 등</span></div>
+              <div class="guide-step"><span class="gs-num">2</span><span>개요·종류·구성요소 확인</span></div>
+              <div class="guide-step"><span class="gs-num">3</span><span>설치기준 탭에서 <strong>면적·층수별 설치 조건</strong> 확인</span></div>
+            </div>
+            <div class="guide-tip">탐색기 결과나 자체점검 보고서 3페이지 시설명 확인용으로 같이 쓰면 좋습니다.</div>
+          </div>
+        </details>
+
+        <!-- 06 유틸리티 도구함 -->
+        <details class="guide-tool-card">
+          <summary class="guide-tool-summary">
+            <div class="guide-tool-icon ic-art"><svg class="ic a-amber" aria-hidden="true"><use href="#i-toolbox"/></svg></div>
+            <div class="guide-tool-meta">
+              <span class="guide-tool-num">06</span>
+              <span class="guide-tool-title">유틸리티 도구함</span>
+            </div>
+            <span class="guide-tool-chevron">›</span>
+          </summary>
+          <div class="guide-tool-body">
+            <p class="guide-tool-desc">수용인원 산정과 소방안전관리보조자 선임 필요인원 계산을 모아둔 현장용 계산 도구입니다.</p>
+            <div class="guide-steps">
+              <div class="guide-step"><span class="gs-num">1</span><span>상단 탭에서 <strong>수용인원 계산기</strong> 또는 <strong>보조자 선임인원</strong> 선택</span></div>
+              <div class="guide-step"><span class="gs-num">2</span><span>수용인원은 용도·세부 유형·면적 등을 입력하고, 보조자는 아파트 세대수 또는 건축물 연면적 입력</span></div>
+              <div class="guide-step"><span class="gs-num">3</span><span>산정 결과와 <strong>적용 기준·계산식</strong> 확인</span></div>
+            </div>
+          </div>
+        </details>
+
+        <!-- 07 건축물대장 조회 -->
+        <details class="guide-tool-card">
+          <summary class="guide-tool-summary">
+            <div class="guide-tool-icon ic-art"><svg class="ic a-blue" aria-hidden="true"><use href="#i-plan"/></svg></div>
+            <div class="guide-tool-meta">
+              <span class="guide-tool-num">07</span>
+              <span class="guide-tool-title">건축물대장 조회</span>
+            </div>
+            <span class="guide-tool-chevron">›</span>
+          </summary>
+          <div class="guide-tool-body">
+            <p class="guide-tool-desc">주소만 입력하면 세움터 로그인 없이 건축물대장의 주요 내용을 한 장으로 확인합니다.</p>
+            <div class="guide-steps">
+              <div class="guide-step"><span class="gs-num">1</span><span>도로명·지번·건물명으로 검색한 뒤 후보 목록에서 건물 선택</span></div>
+              <div class="guide-step"><span class="gs-num">2</span><span>연면적·건축면적·층수·구조·높이·세대수·승강기·주차장과 <strong>허가·착공·사용승인일</strong> 확인</span></div>
+              <div class="guide-step"><span class="gs-num">3</span><span><strong>층별 개요</strong>로 층마다 용도·면적을, <strong>추가 정보</strong>로 대지면적·건폐율·용적률·내진설계 등을 확인</span></div>
+            </div>
+            <div class="guide-tip">국토교통부 공개 데이터를 불러오므로 참고용이며 법적 효력은 없습니다. 한 대지에 건물이 여러 동이면 첫 번째 동만 보여줍니다. 변동사항·소유자는 제공되지 않고, 최근에 새로 생기거나 바뀐 대장은 공개 데이터에 늦게 반영되어 조회되지 않거나 예전 내용으로 나올 수 있으니 <span class="tip-btn">세움터 바로가기</span>로 원본을 확인하세요.</div>
+          </div>
+        </details>
+
+      </div><!-- /guide-tool-list -->
+
+      <!-- 설치 안내 -->
+      <p class="section-label" style="margin-top:24px;">앱처럼 설치하기</p>
+      <div class="guide-info-card">
+        <div class="guide-info-head">
+          <div class="guide-tool-icon ic-art"><svg class="ic a-blue" aria-hidden="true"><use href="#i-install"/></svg></div>
+          <div class="guide-info-meta">
+            <span class="guide-info-kicker">INSTALL</span>
+            <span class="guide-info-title">PC·휴대폰에 앱으로 설치</span>
+          </div>
+        </div>
+        <div class="guide-info-body">
+          <p>메인화면 하단의 <strong>설치 버튼</strong>을 누르면 기기에 맞게 설치가 진행됩니다. 이미 설치한 기기에서는 버튼이 보이지 않을 수 있습니다.</p>
+          <div class="guide-info-rows">
+            <div class="guide-info-row">
+              <span class="guide-info-row-label">PC</span>
+              <span class="guide-info-row-text"><strong>PC에 앱으로 설치하기</strong> 버튼 → 설치창에서 <strong>설치</strong>. 바탕화면에 아이콘이 없으면 시작 메뉴에서 앱을 찾아 끌어다 놓기</span>
+            </div>
+            <div class="guide-info-row">
+              <span class="guide-info-row-label">Android</span>
+              <span class="guide-info-row-text"><strong>홈 화면에 앱 설치하기</strong> 버튼 → 설치창에서 <strong>설치</strong></span>
+            </div>
+            <div class="guide-info-row">
+              <span class="guide-info-row-label">iPhone</span>
+              <span class="guide-info-row-text">Safari로 접속 → <strong>공유 버튼</strong> → <strong>홈 화면에 추가</strong> → <strong>추가</strong></span>
+            </div>
+          </div>
+          <p class="guide-info-note">설치창이 뜨지 않으면 화면에 나오는 순서대로 진행하세요. 한번 설치하면 인터넷 없이도 기본 기능을 사용할 수 있습니다.</p>
+        </div>
+      </div>
+
+      <!-- 일구 어시스턴트 -->
+      <p class="section-label guide-ilgu-assistant" style="margin-top:24px;">일구 어시스턴트</p>
+      <div class="guide-info-card guide-ilgu-assistant">
+        <div class="guide-info-head">
+          <div class="guide-tool-icon ic-art"><img class="ic-img" src="./assets/pets/mailpup/summon-face.png" alt="" aria-hidden="true"></div>
+          <div class="guide-info-meta">
+            <span class="guide-info-kicker">PC ONLY</span>
+            <span class="guide-info-title">일구 — 화면 위를 돌아다니는 도우미</span>
+          </div>
+        </div>
+        <div class="guide-info-body">
+          <div class="guide-info-rows">
+            <div class="guide-info-row">
+              <span class="guide-info-row-label">특징</span>
+              <span class="guide-info-row-text">귀엽습니다</span>
+            </div>
+            <div class="guide-info-row">
+              <span class="guide-info-row-label">소환</span>
+              <span class="guide-info-row-text">메인화면 우측 상단 강아지 얼굴 버튼 — 누르면 나타나고, 다시 누르면 사라집니다</span>
+            </div>
+            <div class="guide-info-row">
+              <span class="guide-info-row-label">조작</span>
+              <span class="guide-info-row-text">클릭하면 메뉴 패널을 열고, 일구를 드래그하면 일구를 옮길 수 있습니다</span>
+            </div>
+            <div class="guide-info-row">
+              <span class="guide-info-row-label">환경</span>
+              <span class="guide-info-row-text">PC 전용 — 모바일에서는 호환되지 않습니다</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 화면 설정 -->
+      <p class="section-label">화면 설정</p>
+      <div class="guide-info-card">
+        <div class="guide-info-head">
+          <div class="guide-tool-icon ic-art"><svg class="ic a-purple" aria-hidden="true"><use href="#i-daynight"/></svg></div>
+          <div class="guide-info-meta">
+            <span class="guide-info-kicker">THEME</span>
+            <span class="guide-info-title">테마 전환</span>
+          </div>
+        </div>
+        <div class="guide-info-body">
+          <p>버튼을 누를 때마다 <strong>계절 → 낮 → 밤</strong> 순으로 순환됩니다. 계절 테마는 현재 계절에 맞게 자동으로 적용됩니다.</p>
+          <div class="guide-theme-chips">
+            <div class="guide-theme-chip">
+              <div class="guide-theme-chip-swatch theme-swatch-blossom"></div>
+              <div class="guide-theme-chip-meta">
+                <span class="guide-theme-chip-name">봄 (3~5월)</span>
+                <span class="guide-theme-chip-desc">연분홍 + 꽃잎 애니메이션</span>
+              </div>
+            </div>
+            <div class="guide-theme-chip">
+              <div class="guide-theme-chip-swatch theme-swatch-summer-night"></div>
+              <div class="guide-theme-chip-meta">
+                <span class="guide-theme-chip-name">여름 (6~8월)</span>
+                <span class="guide-theme-chip-desc">짙은 인디고 + 시안 + 반딧불 애니메이션</span>
+              </div>
+            </div>
+            <div class="guide-theme-chip">
+              <div class="guide-theme-chip-swatch theme-swatch-autumn"></div>
+              <div class="guide-theme-chip-meta">
+                <span class="guide-theme-chip-name">가을 (9~11월)</span>
+                <span class="guide-theme-chip-desc">따뜻한 베이지 + 낙엽 애니메이션</span>
+              </div>
+            </div>
+            <div class="guide-theme-chip">
+              <div class="guide-theme-chip-swatch theme-swatch-winter"></div>
+              <div class="guide-theme-chip-meta">
+                <span class="guide-theme-chip-name">겨울 (12~2월)</span>
+                <span class="guide-theme-chip-desc">차가운 회청색 + 눈송이 애니메이션</span>
+              </div>
+            </div>
+            <div class="guide-theme-chip">
+              <div class="guide-theme-chip-swatch theme-swatch-official"></div>
+              <div class="guide-theme-chip-meta">
+                <span class="guide-theme-chip-name">낮 모드</span>
+                <span class="guide-theme-chip-desc">흰 배경 + 네이비 포인트의 밝은 모드</span>
+              </div>
+            </div>
+            <div class="guide-theme-chip">
+              <div class="guide-theme-chip-swatch theme-swatch-dark"></div>
+              <div class="guide-theme-chip-meta">
+                <span class="guide-theme-chip-name">밤 모드</span>
+                <span class="guide-theme-chip-desc">검은 배경 + 빨간 포인트</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 알림판 -->
+      <p class="section-label">메인화면 알림판</p>
+      <div class="guide-info-card">
+        <div class="guide-info-head">
+          <div class="guide-tool-icon ic-art"><svg class="ic a-amber" aria-hidden="true"><use href="#i-bell"/></svg></div>
+          <div class="guide-info-meta">
+            <span class="guide-info-kicker">DASHBOARD</span>
+            <span class="guide-info-title">계산 결과 저장 · D-day 알림</span>
+          </div>
+        </div>
+        <div class="guide-info-body">
+          <p>법정기한 계산기에서 계산 후 <strong>"메인화면에 표시"</strong> 버튼을 누르면 메인화면 알림판에 기한이 저장됩니다.</p>
+          <div class="guide-info-rows">
+            <div class="guide-info-row">
+              <span class="guide-info-row-label">D-7 이내</span>
+              <span class="guide-info-row-text">빨간색으로 강조 표시되어 다가오는 기한을 한눈에 확인</span>
+            </div>
+            <div class="guide-info-row">
+              <span class="guide-info-row-label">정렬</span>
+              <span class="guide-info-row-text">기한이 임박한 순서대로 자동 정렬</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 참고사항 -->
+      <p class="section-label">참고사항</p>
+      <div class="guide-info-card warn">
+        <div class="guide-info-head">
+          <div class="guide-tool-icon ic-art"><svg class="ic a-red" aria-hidden="true"><use href="#i-info"/></svg></div>
+          <div class="guide-info-meta">
+            <span class="guide-info-kicker">DISCLAIMER</span>
+            <span class="guide-info-title">이 앱은 참고용입니다</span>
+          </div>
+        </div>
+        <div class="guide-info-body">
+          <p>표시되는 결과는 <strong>현행 법령 기준</strong>으로 자동 산출한 참고값입니다.</p>
+          <p>건축허가 연도·현장 조건·경과규정 등에 따라 실제 적용과 다를 수 있으므로, 반드시 <strong>예방과 담당자</strong> 또는 <strong>관련 법령</strong>을 통해 교차검증하시기 바랍니다.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="screen-developer-letter" class="screen">
+    <div class="topbar">
+      <button id="back-from-dev-letter" class="back-btn" type="button">←</button>
+      <span class="tb-title">개발자 이야기</span>
+    </div>
+    <div class="scroll-content">
+      <div class="devletter-paper">
+        <div class="devletter-head">
+          <div class="devletter-musicrow">
+            <button id="devletter-music" class="devletter-music" type="button" aria-label="배경음악 재생">
+              <audio id="devletter-audio" src="./assets/music/sunrise%20dolphin.mp3" preload="auto" loop></audio>
+              <span class="devletter-music-icon" aria-hidden="true">♪</span>
+              <span class="devletter-music-title">노을빛 돌고래</span>
+              <span id="devletter-music-time" class="devletter-music-time"></span>
+              <span id="devletter-music-play" class="devletter-music-state">듣기</span>
+            </button>
+          </div>
+          <span class="devletter-kicker">개발자 노트</span>
+          <h1 class="devletter-title">안녕하세요, 이 앱을 만든 개발자입니다</h1>
+          <p class="devletter-lead">같은 현장을 뛰는 한 대원의 짧은 이야기입니다.</p>
+          <p id="devletter-intro-text" class="devletter-intro"></p>
+        </div>
+
+        <div class="devletter-divider">이런 마음으로 만들었습니다</div>
+
+        <div id="devletter-chapters" class="devletter-chapters"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-date" class="screen">
+    <div class="topbar">
+      <button id="back-from-date" class="back-btn" type="button">←</button>
+      <span class="tb-title">법정기한 계산기</span>
+      <button id="date-law-chip" type="button" class="law-link-chip" data-law-key="date-inspect_report" title="근거 법령 안내">근거 법령<svg class="lk-arr" aria-hidden="true"><use href="#i-link-sm"/></svg></button>
+    </div>
+    <div class="scroll-content" id="date-content"></div>
+  </section>
+
+  <section id="screen-inspection" class="screen">
+    <div class="topbar">
+      <button id="back-from-inspection" class="back-btn" type="button">←</button>
+      <span class="tb-title">작동·종합 대상 판독기</span>
+      <button type="button" class="law-link-chip" data-law-key="inspection-reader" title="근거 법령 안내">근거 법령<svg class="lk-arr" aria-hidden="true"><use href="#i-link-sm"/></svg></button>
+    </div>
+    <div class="scroll-content" id="inspection-content"></div>
+  </section>
+
+  <section id="screen-multiuse-select" class="screen">
+    <div class="topbar">
+      <button id="back-from-multiuse-select" class="back-btn" type="button">←</button>
+      <span class="tb-title">다중이용업소 탐색기</span>
+    </div>
+    <div class="scroll-content">
+      <section class="wq-card menu-select">
+        <p class="wq-label">메뉴 선택</p>
+        <h2 class="wq-title">어떤 작업을 하시겠어요?</h2>
+        <p class="wq-sub">목적에 맞는 항목을 선택하세요.</p>
+        <div class="choice-list" style="margin-top:16px;">
+          <button id="multiuse-select-decoder" class="choice-button choice-card" type="button">
+            <span class="cc-icon ic-art"><svg class="ic a-blue" aria-hidden="true"><use href="#i-shopcheck"/></svg></span>
+            <span class="cc-body">
+              <span class="cc-num">01</span>
+              <strong>다중이용업소 해당 여부 판독기</strong>
+              <span class="cc-desc">업종·면적·층수 등 조건을 입력하면 다중이용업소 해당 여부를 판독합니다.</span>
+            </span>
+            <span class="cc-arrow">›</span>
+          </button>
+          <button id="multiuse-select-safety" class="choice-button choice-card" type="button">
+            <span class="cc-icon ic-art"><svg class="ic a-green" aria-hidden="true"><use href="#i-exit-ext"/></svg></span>
+            <span class="cc-body">
+              <span class="cc-num">02</span>
+              <strong>다중이용업소에 설치할 안전시설 탐색</strong>
+              <span class="cc-desc">다중이용업소에 설치해야 하는 소방·안전시설을 확인합니다.</span>
+            </span>
+            <span class="cc-arrow">›</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section id="screen-multiuse" class="screen">
+    <div class="topbar">
+      <button id="back-from-multiuse" class="back-btn" type="button">←</button>
+      <span class="tb-title">다중이용업소 해당 여부 판독기</span>
+      <button type="button" class="law-link-chip" data-law-key="multiuse-reader" title="근거 법령 안내">근거 법령<svg class="lk-arr" aria-hidden="true"><use href="#i-link-sm"/></svg></button>
+    </div>
+    <div class="scroll-content" id="multiuse-content"></div>
+  </section>
+
+  <section id="screen-occupancy" class="screen">
+    <div class="topbar">
+      <button id="back-from-occupancy" class="back-btn" type="button">←</button>
+      <span class="tb-title">유틸리티 도구함</span>
+      <button id="occupancy-law-chip" type="button" class="law-link-chip" data-law-key="occupancy-occupancy" title="근거 법령 안내">근거 법령<svg class="lk-arr" aria-hidden="true"><use href="#i-link-sm"/></svg></button>
+    </div>
+    <div class="scroll-content" id="occupancy-content"></div>
+  </section>
+
+  <section id="screen-building" class="screen">
+    <div class="topbar">
+      <button id="back-from-building" class="back-btn" type="button">←</button>
+      <span class="tb-title">건축물대장 조회</span>
+    </div>
+    <div class="scroll-content" id="building-content"></div>
+  </section>
+
+  <template id="result-item-template">
+    <article class="result-item">
+      <div class="result-top">
+        <div>
+          <p class="result-category"></p>
+          <h4 class="result-name"></h4>
+        </div>
+        <span class="result-status"></span>
+      </div>
+      <p class="result-reason"></p>
+    </article>
+  </template>
+
+  <!-- 바로가기 추가 모달 -->
+  <div id="install-modal" class="ios-guide-overlay hidden">
+    <div class="ios-guide-box">
+      <div class="ios-guide-title" id="install-modal-title">바로가기 추가</div>
+      <div id="install-modal-body"></div>
+      <button id="install-modal-action" class="btn btn-primary" type="button" style="width:100%;margin-top:16px;display:none;"></button>
+      <button id="install-modal-close" class="btn btn-ghost" type="button" style="width:100%;margin-top:8px;">닫기</button>
+    </div>
+  </div>
+
+  <!-- iOS 홈 화면 추가 안내 -->
+  <div id="ios-install-guide" class="ios-guide-overlay hidden">
+    <div class="ios-guide-box">
+      <div class="ios-guide-title">홈 화면에 추가하기</div>
+      <p class="ios-guide-desc">사파리에서 아래 순서로 하면<br>앱처럼 바탕화면에 추가됩니다.</p>
+      <div class="ios-guide-steps">
+        <div class="ios-guide-step">
+          <span class="ios-step-num">1</span>
+          <span>하단 가운데 <strong>공유 버튼</strong> 탭 (□↑)</span>
+        </div>
+        <div class="ios-guide-step">
+          <span class="ios-step-num">2</span>
+          <span>스크롤 내려서 <strong>홈 화면에 추가</strong> 탭</span>
+        </div>
+        <div class="ios-guide-step">
+          <span class="ios-step-num">3</span>
+          <span>오른쪽 위 <strong>추가</strong> 탭</span>
+        </div>
+      </div>
+      <button id="ios-guide-close" class="btn btn-primary" type="button" style="width:100%;margin-top:16px;">확인</button>
+    </div>
+  </div>
+
+  <div id="reminder-modal" class="reminder-modal-overlay hidden">
+    <div class="reminder-modal-box">
+      <h3 class="reminder-modal-title">메인화면에 표시</h3>
+      <p class="reminder-modal-desc">대상물 이름을 입력하면 메인화면 알림판에 추가됩니다.</p>
+      <div class="calc-form-row">
+        <label>대상물 이름</label>
+        <input id="reminder-object-name" class="calc-input" type="text" placeholder="예: 홍길동빌딩" maxlength="50">
+      </div>
+      <div id="manual-reminder-fields" class="hidden">
+        <div class="calc-form-row">
+          <label>알림 날짜</label>
+          <input id="manual-reminder-date" class="calc-input" type="date">
+        </div>
+        <div class="calc-form-row">
+          <label>내용</label>
+          <textarea id="manual-reminder-note" class="calc-input" rows="3" placeholder="예: 서류 준비, 방문 예정, 개인 메모 등" maxlength="120"></textarea>
+        </div>
+      </div>
+      <div class="w-nav" style="margin-top:16px;">
+        <button id="reminder-cancel-btn" class="btn btn-ghost" type="button">취소</button>
+        <button id="reminder-confirm-btn" class="btn btn-primary" type="button">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="screen-facilities" class="screen">
+    <div class="topbar">
+      <button id="back-from-facilities" class="back-btn" type="button">←</button>
+      <span class="tb-title">소방시설 도감</span>
+      <button type="button" class="law-link-chip" data-law-key="facilities" title="근거 법령 안내">근거 법령<svg class="lk-arr" aria-hidden="true"><use href="#i-link-sm"/></svg></button>
+    </div>
+    <div id="facilities-content" class="rg-outer"></div>
+  </section>
+
+  <!-- 의견 보내기 모달 (Worker /feedback → 텔레그램) -->
+  <div id="feedback-modal" class="reminder-modal-overlay hidden">
+    <div class="reminder-modal-box feedback-box">
+      <h3 class="reminder-modal-title">의견 보내기</h3>
+      <p class="reminder-modal-desc">불편했던 점, 버그, 바라는 점을 적어주세요. 개발자에게 바로 전달됩니다.</p>
+      <button id="feedback-event-entry" class="ev-entry hidden" type="button">
+        <span><span class="ev-kicker">감사 이벤트 진행 중</span><span id="feedback-event-sub" class="ev-entry-sub">12월 30일까지 응모</span></span>
+        <span class="ev-entry-go">응모하기 ›</span>
+      </button>
+      <div class="calc-form-row">
+        <label for="feedback-category">분류</label>
+        <select id="feedback-category" class="calc-input feedback-select" required>
+          <option value="" disabled selected>선택해 주세요</option>
+          <option>버그</option>
+          <option>불편한 점</option>
+          <option>건의</option>
+          <option>기타</option>
+        </select>
+      </div>
+      <div class="calc-form-row">
+        <label for="feedback-message">내용</label>
+        <textarea id="feedback-message" class="calc-input feedback-textarea" rows="5" maxlength="300" placeholder="예: 연도별 탐색기에서 결과 화면이 잘려 보여요"></textarea>
+        <div class="feedback-meta"><span>사용 기기·현재 화면 정보가 함께 전달됩니다</span><span id="feedback-count">0 / 300</span></div>
+      </div>
+      <div class="calc-form-row">
+        <label>사진 (최대 3장)</label>
+        <div id="feedback-photos" class="feedback-photos">
+          <button id="feedback-photo-add" class="feedback-photo-add" type="button"><svg class="ic-inline" aria-hidden="true"><use href="#i-image-sm"/></svg> 사진 첨부</button>
+        </div>
+        <input id="feedback-photo-input" type="file" accept="image/*" multiple hidden>
+      </div>
+      <div class="calc-form-row">
+        <label for="feedback-name">이름 (선택)</label>
+        <input id="feedback-name" class="calc-input" type="text" maxlength="20" placeholder="홍길동" autocomplete="off">
+      </div>
+      <div class="calc-form-row">
+        <label for="feedback-contact">답장 받을 연락처 (선택)</label>
+        <input id="feedback-contact" class="calc-input" type="text" maxlength="100" placeholder="이메일 또는 전화번호" autocomplete="off">
+      </div>
+      <p id="feedback-context-note" class="feedback-context-note"></p>
+      <input id="feedback-website" class="feedback-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p id="feedback-error" class="feedback-error"></p>
+      <div class="w-nav" style="margin-top:12px;">
+        <button id="feedback-cancel" class="btn btn-ghost" type="button">닫기</button>
+        <button id="feedback-send" class="btn btn-primary" type="button">보내기</button>
+      </div>
+      <p class="feedback-mail-note">메일로 보내고 싶다면 <button id="feedback-open-mail" class="feedback-link" type="button">메일 주소 보기</button></p>
+      <p id="feedback-reply-entry" class="feedback-mail-note hidden"><button id="feedback-open-reply" class="feedback-link" type="button">받은 답변 보기</button></p>
+    </div>
+  </div>
+
+  <!-- 의견 보내기: 이름·연락처 둘 다 비었을 때 확인 -->
+  <div id="feedback-anon-modal" class="reminder-modal-overlay hidden">
+    <div class="reminder-modal-box">
+      <h3 class="reminder-modal-title">이름과 연락처 없이 보낼까요?</h3>
+      <p class="reminder-modal-desc">이름과 연락처를 적지 않아도 익명으로 보낼 수 있어요. 다만 보내주신 내용을 정확히 이해하려면 직접 여쭤보는 게 도움이 될 때가 많아서, 남겨주시면 감사하겠습니다.</p>
+      <div class="w-nav" style="margin-top:16px;">
+        <button id="feedback-anon-send" class="btn btn-ghost" type="button">그냥 보내기</button>
+        <button id="feedback-anon-fill" class="btn btn-primary" type="button">이름·연락처 적기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 의견 답변 보기·답장 (Worker /inbox ↔ 텔레그램) -->
+  <div id="reply-modal" class="reminder-modal-overlay hidden">
+    <div class="reminder-modal-box feedback-box">
+      <h3 class="reminder-modal-title">개발자 답변</h3>
+      <p class="reminder-modal-desc">보내주신 의견에 대해 여쭤볼 게 있어 남겨요. 답하지 않으셔도 괜찮아요.</p>
+      <div id="reply-thread" class="reply-thread"></div>
+      <div class="calc-form-row">
+        <label for="reply-message">답장 (선택)</label>
+        <textarea id="reply-message" class="calc-input feedback-textarea" rows="3" maxlength="300" placeholder="편하실 때 적어주세요"></textarea>
+        <div class="feedback-meta"><span></span><span id="reply-count">0 / 300</span></div>
+      </div>
+      <p id="reply-error" class="feedback-error"></p>
+      <div class="w-nav" style="margin-top:12px;">
+        <button id="reply-cancel" class="btn btn-ghost" type="button">닫기</button>
+        <button id="reply-send" class="btn btn-primary" type="button">답장 보내기</button>
+      </div>
+      <p class="feedback-mail-note"><button id="reply-optout" class="feedback-link" type="button">더 이상 답변 받지 않기</button></p>
+    </div>
+  </div>
+
+  <!-- 감사 이벤트 응모 모달 (Worker /event → 텔레그램) -->
+  <div id="event-modal" class="reminder-modal-overlay hidden">
+    <div class="reminder-modal-box feedback-box">
+      <h3 class="reminder-modal-title">감사 이벤트 응모</h3>
+      <p class="reminder-modal-desc">추첨을 통해 커피 기프티콘을 보내드려요.</p>
+      <dl class="ev-schedule">
+        <dt>응모 기간</dt><dd>12월 30일(수)까지</dd>
+        <dt>기프티콘 발송일</dt><dd>12월 31일(목)~1월 1일(금)</dd>
+        <dt>받는 방법</dt><dd>문자 또는 카카오톡</dd>
+      </dl>
+      <div class="calc-form-row">
+        <label for="event-name">이름</label>
+        <input id="event-name" class="calc-input" type="text" maxlength="20" placeholder="김일구" autocomplete="name">
+      </div>
+      <div class="calc-form-row">
+        <label for="event-phone">전화번호</label>
+        <input id="event-phone" class="calc-input" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="tel">
+      </div>
+      <div class="calc-form-row">
+        <label for="event-message">앱을 써 본 소감</label>
+        <textarea id="event-message" class="calc-input feedback-textarea" rows="3" maxlength="300" placeholder="한 줄이어도 좋아요"></textarea>
+        <div class="feedback-meta"><span></span><span id="event-count">0 / 300</span></div>
+      </div>
+      <label class="ev-agree">
+        <input id="event-agree" type="checkbox">
+        <span>개인정보 수집·이용에 동의합니다 <span class="ev-required">(필수)</span></span>
+      </label>
+      <p class="ev-agree-detail">수집 항목: 이름, 전화번호 · 이용 목적: 추첨과 기프티콘 발송 · 보관 기간: 발송이 끝나면 바로 삭제 · 동의하지 않으면 응모할 수 없어요.</p>
+      <input id="event-website" class="feedback-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p id="event-error" class="feedback-error"></p>
+      <button id="event-send" class="btn btn-primary pn-confirm" type="button">응모하기</button>
+      <button id="event-cancel" class="pn-hide-link" type="button">닫기</button>
+    </div>
+  </div>
+
+  <!-- 개발자 연락 확인 모달 -->
+  <div id="contact-confirm-modal" class="reminder-modal-overlay hidden">
+    <div class="reminder-modal-box">
+      <h3 class="reminder-modal-title">문의하기</h3>
+      <p class="reminder-modal-desc">'메일 보내러 가기' 버튼을 누르면 개발자에게 <br>G-mail을 통해 메일을 보냅니다. G-mail이 제대로<br> 열리지 않으면 아래의 주소를 복사해서 직접 보낼 수 있습니다.</p>
+      <div class="contact-confirm-email">
+        <span id="contact-email-text">carrotcakehope@gmail.com</span>
+        <button id="contact-copy-btn" class="contact-copy-btn" type="button" title="복사"><svg class="ic-inline" aria-hidden="true"><use href="#i-copy-sm"/></svg></button>
+      </div>
+      <p class="contact-intranet-note">소방서 PC는 보안상 Gmail이 열리지 않을 수 있습니다. 그럴 땐 <strong>내부메일로 소방장 김규범</strong>에게 보내주시면 감사드리겠습니다.</p>
+      <div class="w-nav" style="margin-top:16px;">
+        <button id="contact-confirm-cancel" class="btn btn-ghost" type="button">취소</button>
+        <button id="contact-confirm-ok" class="btn btn-primary" type="button">메일 보내러 가기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 개발자 이야기 배경음악 안내 모달 -->
+  <div id="devletter-music-modal" class="reminder-modal-overlay hidden">
+    <div class="reminder-modal-box">
+      <h3 class="reminder-modal-title">배경음악 안내</h3>
+      <p class="reminder-modal-desc">잔잔한 음악을 한 곡 준비했습니다.<br>음악과 함께 글을 읽어보시겠어요?</p>
+      <div class="w-nav" style="margin-top:16px;">
+        <button id="devletter-music-no" class="btn btn-ghost" type="button">괜찮아요</button>
+        <button id="devletter-music-yes" class="btn btn-primary" type="button">네, 들을래요</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 근거 법령 안내 모달 -->
+  <div id="law-link-modal" class="reminder-modal-overlay hidden">
+    <div class="reminder-modal-box">
+      <h3 class="reminder-modal-title">근거 법령</h3>
+      <p class="reminder-modal-desc">해당 메뉴에서 사용하는 근거 법령입니다. 아래 항목을 선택하면 법제처에서 해당 법령 또는 법령 목록 페이지가 새 탭으로 열립니다.</p>
+      <p id="law-link-note" class="law-link-note hidden"></p>
+      <ul id="law-link-list" class="law-link-list"></ul>
+      <div class="w-nav" style="margin-top:16px;">
+        <button id="law-link-cancel" class="btn btn-ghost" type="button">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 소방시설 도감 단일 항목 모달 -->
+  <div id="fac-modal-overlay" class="fac-modal-overlay hidden">
+    <div class="fac-modal-box">
+      <div class="fac-modal-head">
+        <div class="fac-modal-titlewrap">
+          <div id="fac-modal-cat" class="fac-modal-cat"></div>
+          <div id="fac-modal-title" class="fac-modal-title"></div>
+        </div>
+        <button id="fac-modal-close" class="fac-modal-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div id="fac-modal-body" class="fac-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 패치노트 모달 -->
+  <div id="patch-notes-modal" class="pn-overlay hidden">
+    <div class="pn-box">
+      <div class="pn-header">
+        <div id="pn-meta" class="pn-meta"></div>
+        <div class="pn-label">업데이트 소식</div>
+      </div>
+      <div id="pn-body" class="pn-body"></div>
+      <button id="pn-close-btn" class="btn btn-primary pn-confirm" type="button">확인</button>
+      <button id="pn-hide-today-btn" class="pn-hide-link" type="button">오늘 하루 보지 않기</button>
+    </div>
+  </div>
+
+
+  <!-- 일구 로딩 오버레이 v2 -->
+  <div id="ilgu-loading-overlay" class="ilgu-overlay hidden">
+    <div class="v2-overlay">
+      <div class="v2-wrap" id="v2-loader-wrap">
+        <div class="v2-paper-stage-back" id="v2-stage-back"></div>
+        <div class="v2-scene-frame">
+          <div id="v2-sprite" class="v2-sprite" role="img" aria-label="일구가 서류를 정리하는 중"></div>
+        </div>
+        <div class="v2-paper-stage-front" id="v2-stage-front"></div>
+        <div class="v2-loading-text">
+          <span id="ilgu-loading-status">서류를 찾는 중</span>
+          <strong id="ilgu-loading-percent">1%</strong>
+        </div>
+        <div class="v2-progress-track">
+          <div id="ilgu-loading-bar" class="v2-progress-fill"></div>
+        </div>
+        <p class="ilgu-loading-caption">일구가 열심히 자료를 정리하고 있어요</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- pdf.min.js는 자체점검 보고서 화면 진입 시 app.js의 ensurePdfJs()가 동적 로드 -->
+  <script src="./app.js?v=309"></script>
+  <script src="./citizen.js?v=4"></script>
+  <script src="./facilities-data-v2.js?v=305"></script>
+  <script src="./facilities.js?v=301"></script>
+  <script src="./old-notice.js?v=1"></script>
+  <script src="./assets/pets/home-ilgu.js?v=14"></script>
+  <script>
+  (() => {
+    const canvas = document.getElementById('sakuraCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animMode = null;
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
     }
-    if (navigator.clipboard) navigator.clipboard.writeText(addr.textContent).then(done, manual); else manual();
-  });
-</script>
+    window.addEventListener('resize', () => { resize(); resetParticles(animMode); });
+    resize();
+
+    const ANIMATED = new Set(['blossom', 'summer-night', 'autumn', 'winter']);
+
+    function checkTheme() {
+      const theme = document.documentElement.getAttribute('data-theme');
+      const show = ANIMATED.has(theme);
+      canvas.style.display = show ? 'block' : 'none';
+      const newMode = show ? theme : null;
+      if (newMode !== animMode) { animMode = newMode; resetParticles(animMode); }
+    }
+
+    /* ── 봄: 꽃잎 ── */
+    class Petal {
+      constructor(init) { this.reset(init); }
+      reset(init) {
+        this.x = Math.random() * canvas.width;
+        this.y = init ? Math.random() * canvas.height : -20;
+        this.w = Math.random() * 8 + 6; this.h = Math.random() * 12 + 10;
+        this.vy = Math.random() * 1.2 + 0.5; this.vx = Math.random() * 0.5 - 0.25;
+        this.alpha = Math.random() * 0.5 + 0.4;
+        this.color = ['#ffffff','#f8c8d4','#f0a0b8'][Math.floor(Math.random()*3)];
+        this.angle = Math.random() * Math.PI * 2; this.spin = (Math.random()-0.5)*0.04;
+        this.sway = Math.random() * Math.PI * 2; this.swaySpeed = Math.random()*0.02+0.01;
+      }
+      update() {
+        this.y += this.vy; this.x += this.vx + Math.sin(this.sway)*0.8;
+        this.sway += this.swaySpeed; this.angle += this.spin;
+        if (this.y > canvas.height+20 || this.x < -20 || this.x > canvas.width+20) this.reset(false);
+      }
+      draw() {
+        ctx.save(); ctx.globalAlpha = this.alpha; ctx.fillStyle = this.color;
+        ctx.translate(this.x, this.y); ctx.rotate(this.angle);
+        ctx.beginPath(); ctx.ellipse(0,0,this.w/2,this.h/2,0,0,Math.PI*2); ctx.fill(); ctx.restore();
+      }
+    }
+
+    /* ── 여름밤: 반딧불이 ── */
+    class Firefly {
+      constructor(init) { this.reset(init); }
+      reset(init) {
+        this.x = Math.random()*canvas.width; this.y = Math.random()*canvas.height;
+        this.glow = Math.random()*Math.PI*2; this.glowSpd = Math.random()*0.03+0.015;
+        this.maxA = Math.random()*0.7+0.3; this.size = Math.random()*2.5+1.5;
+        this.wander = Math.random()*Math.PI*2; this.wanderSpd = (Math.random()-0.5)*0.04;
+        this.color = Math.random()>0.35 ? '#90ffb0' : '#70e8ff';
+      }
+      update() {
+        this.glow += this.glowSpd; this.wander += this.wanderSpd;
+        this.x += Math.cos(this.wander)*0.38; this.y += Math.sin(this.wander)*0.28;
+        if (this.x<-10) this.x=canvas.width+10; if (this.x>canvas.width+10) this.x=-10;
+        if (this.y<-10) this.y=canvas.height+10; if (this.y>canvas.height+10) this.y=-10;
+      }
+      draw() {
+        const a = (Math.sin(this.glow)+1)/2*this.maxA;
+        if (a<0.02) return;
+        ctx.save(); ctx.shadowBlur=14; ctx.shadowColor=this.color;
+        ctx.globalAlpha=a; ctx.fillStyle=this.color;
+        ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill();
+        ctx.shadowBlur=4; ctx.globalAlpha=a*0.75; ctx.fillStyle='#ffffff';
+        ctx.beginPath(); ctx.arc(this.x,this.y,this.size*0.38,0,Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    /* ── 가을: 낙엽 ── */
+    class Leaf {
+      constructor(init) { this.reset(init); }
+      reset(init) {
+        this.x = Math.random()*canvas.width; this.y = init ? Math.random()*canvas.height : -20;
+        this.size = Math.random()*11+8; this.vy = Math.random()*0.9+0.35;
+        this.vx = (Math.random()-0.5)*0.7; this.spin = (Math.random()-0.5)*0.05;
+        this.angle = Math.random()*Math.PI*2; this.alpha = Math.random()*0.5+0.4;
+        this.sway = Math.random()*Math.PI*2; this.swaySpd = Math.random()*0.022+0.01;
+        this.color = ['#c84020','#d06020','#e08820','#b83820','#c85010'][Math.floor(Math.random()*5)];
+      }
+      update() {
+        this.y += this.vy; this.x += this.vx+Math.sin(this.sway)*0.55;
+        this.sway += this.swaySpd; this.angle += this.spin;
+        if (this.y>canvas.height+20||this.x<-30||this.x>canvas.width+30) this.reset(false);
+      }
+      draw() {
+        ctx.save(); ctx.globalAlpha=this.alpha; ctx.fillStyle=this.color;
+        ctx.translate(this.x,this.y); ctx.rotate(this.angle);
+        ctx.beginPath();
+        ctx.moveTo(0,-this.size*0.5);
+        ctx.quadraticCurveTo(this.size*0.5,0,0,this.size*0.5);
+        ctx.quadraticCurveTo(-this.size*0.5,0,0,-this.size*0.5);
+        ctx.fill(); ctx.restore();
+      }
+    }
+
+    /* ── 겨울: 눈송이 ── */
+    class Snowflake {
+      constructor(init) { this.reset(init); }
+      reset(init) {
+        this.x = Math.random()*canvas.width; this.y = init ? Math.random()*canvas.height : -10;
+        this.size = Math.random()*3+2; this.vy = Math.random()*0.7+0.25;
+        this.vx = (Math.random()-0.5)*0.35; this.alpha = Math.random()*0.35+0.55;
+        this.sway = Math.random()*Math.PI*2; this.swaySpd = Math.random()*0.014+0.007;
+      }
+      update() {
+        this.y += this.vy; this.x += this.vx+Math.sin(this.sway)*0.35;
+        this.sway += this.swaySpd;
+        if (this.y>canvas.height+10||this.x<-10||this.x>canvas.width+10) this.reset(false);
+      }
+      draw() {
+        ctx.save(); ctx.globalAlpha=this.alpha; ctx.fillStyle='#9ec4de';
+        ctx.shadowBlur=10; ctx.shadowColor='#7aaac8';
+        ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill(); ctx.restore();
+      }
+    }
+
+    const COUNTS = { blossom:42, 'summer-night':38, autumn:36, winter:65 };
+    const CLASSES = { blossom:Petal, 'summer-night':Firefly, autumn:Leaf, winter:Snowflake };
+
+    function resetParticles(mode) {
+      particles = [];
+      if (!mode) return;
+      const Cls = CLASSES[mode];
+      for (let i=0; i<(COUNTS[mode]||30); i++) particles.push(new Cls(true));
+    }
+
+    function animate() {
+      if (canvas.style.display==='block' && animMode) {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+      }
+      requestAnimationFrame(animate);
+    }
+
+    new MutationObserver(checkTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    checkTheme();
+    animate();
+  })();
+  </script>
 </body>
 </html>
