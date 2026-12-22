@@ -5,8 +5,8 @@
   --surface3: #2a2a2a;
   --border: #2d2d2d;
   --border2: #3a3a3a;
-  --red: #d93025;
-  --red-soft: #ff6a5f;
+  --red: #b5443b;
+  --red-soft: #e08a80;
   --red-dim: color-mix(in srgb, var(--red) 10%, transparent);
   --red-dim2: color-mix(in srgb, var(--red) 18%, transparent);
   --amber: #f9ab00;
@@ -2529,7 +2529,7 @@ html[data-theme="official"] #occupancy-content .dc-ref-row:not(:first-child) {
   color: var(--text-dim);
 }
 
-.cal-day.sun { color: #ff6a5f; }
+.cal-day.sun { color: #e08a80; }
 .cal-day.sat { color: #7aa6ff; }
 
 .cal-day:hover:not(.empty):not(.other-month) {
@@ -7790,10 +7790,11 @@ html[data-theme="official"] {
   --surface3: #eef0f4;
   --border: #c4ccd8;
   --border2: #a8b4c0;
-  --red: #c0271d;
-  --red-soft: #a02018;
-  --red-dim: rgba(192, 39, 29, 0.07);
-  --red-dim2: rgba(192, 39, 29, 0.11);
+  /* 강조색(--red)은 낮모드에서 파랑. 진짜 빨강이 필요한 경고·기한은 아래 "경고용 빨강" 목록에서만 되돌린다 */
+  --red: #003087;
+  --red-soft: #003087;
+  --red-dim: rgba(0, 48, 135, 0.08);
+  --red-dim2: rgba(0, 48, 135, 0.13);
   --amber: #b06800;
   --amber-dim: rgba(176, 104, 0, 0.09);
   --blue: #003087;
@@ -8012,6 +8013,27 @@ html[data-theme="official"] .contact-tag {
 html[data-theme="official"] .contact-card {
   border-color: rgba(0, 48, 135, 0.15);
 }
+/* 경고용 빨강: 기한(달력·계산 결과), 임박·초과 알림, 오류·필수, 삭제, 종합점검(작동점검 파랑과 구분) */
+html[data-theme="official"] :is(
+  .cal-day, .dc-cal-legend .cl-item, .calc-result-date,
+  .dc-hero-date.dc-accent-red, .dc-hero-dday.urgent, .dc-timeline-dot.appoint,
+  .reminder-urgent, .reminder-overdue, .reminder-date-urgent, .reminder-card-warning, .reminder-delete-btn,
+  .feedback-error, .ev-required, .br-clear-ask, .br-clear, .guide-info-card.warn, .insp-comprehensive
+) {
+  --red: #c0271d;
+  --red-soft: #a02018;
+  --red-dim: rgba(192, 39, 29, 0.07);
+  --red-dim2: rgba(192, 39, 29, 0.11);
+}
+/* 달력의 선택일 테두리는 파랑이라 범례도 맞춘다 */
+html[data-theme="official"] .dc-cal-legend .cl-item:first-child { --red: var(--blue); }
+
+/* 밤모드: --red는 바탕용이라 어두움 → 글자는 연한 --red-soft로 */
+html[data-theme="dark"] :is(
+  #date-content .dc-hero-actions .dc-copy-result-btn,
+  .pn-feature-kicker, .ev-kicker, .pn-event-link, .ev-entry-go, .ev-required,
+  .hsr-title mark, .hsr-match mark, .dev-letter-stamp, .devletter-chapter-num
+) { color: var(--red-soft); }
 
 /* ?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═?�═
    BLOSSOM THEME ??벚꽃 ?��???
