@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>예방업무 어시스턴트</title>
-  <link rel="stylesheet" href="./styles.css?v=302">
+  <link rel="stylesheet" href="./styles.css?v=303">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
@@ -173,7 +173,7 @@
         if (b) b.remove();
       }
       window.addEventListener('load', function() {
-        navigator.serviceWorker.register('./sw.js?v=306', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('./sw.js?v=307', { updateViaCache: 'none' })
           .then(function(reg) {
             _trackWaiting(reg, true); // 켤 때 이미 대기 중이던 SW: 이 화면은 방금 네트워크에서 받은 최신본
             reg.addEventListener('updatefound', function() {
@@ -462,6 +462,16 @@
     </div>
 
     <div class="home-search-wrap">
+      <!-- 픽셀 일구(이벤트성): 바로 아래 칸(이벤트 띠, 없으면 검색창)을 딛고 선다 -->
+      <div class="home-ilgu-stand">
+        <button id="home-ilgu" class="home-ilgu" type="button" aria-label="일구"><canvas id="home-ilgu-canvas" width="120" height="72"></canvas></button>
+      </div>
+      <!-- 감사 이벤트 띠: 응모했거나 마감되면 안 보임 -->
+      <button id="home-event-strip" class="home-event-strip hidden" type="button">
+        <b id="home-event-dday" class="pn-event-dday"></b>
+        <span class="home-event-text"><span class="home-event-who">이 앱을 쓰는 분이라면 누구나!</span> <span>커피 기프티콘 이벤트</span></span>
+        <span class="ev-entry-go">응모하기 ›</span>
+      </button>
       <div class="home-search-inner">
         <span class="home-search-icon"><svg class="ic-inline" aria-hidden="true"><use href="#i-search-sm"/></svg></span>
         <input id="home-search-input" class="home-search-input" type="search" placeholder="기능 검색... (예: 보조자, 부적합, 점검)" autocomplete="off" spellcheck="false">
@@ -955,8 +965,8 @@
       </div>
 
       <!-- 일구 어시스턴트 -->
-      <p class="section-label" style="margin-top:24px;">일구 어시스턴트</p>
-      <div class="guide-info-card">
+      <p class="section-label guide-ilgu-assistant" style="margin-top:24px;">일구 어시스턴트</p>
+      <div class="guide-info-card guide-ilgu-assistant">
         <div class="guide-info-head">
           <div class="guide-tool-icon ic-art"><img class="ic-img" src="./assets/pets/mailpup/summon-face.png" alt="" aria-hidden="true"></div>
           <div class="guide-info-meta">
@@ -1283,7 +1293,7 @@
       <h3 class="reminder-modal-title">의견 보내기</h3>
       <p class="reminder-modal-desc">불편했던 점, 버그, 바라는 점을 적어주세요. 개발자에게 바로 전달됩니다.</p>
       <button id="feedback-event-entry" class="ev-entry hidden" type="button">
-        <span><span class="ev-kicker">감사 이벤트 진행 중</span><span id="feedback-event-sub" class="ev-entry-sub">12월 24일까지 응모</span></span>
+        <span><span class="ev-kicker">감사 이벤트 진행 중</span><span id="feedback-event-sub" class="ev-entry-sub">12월 30일까지 응모</span></span>
         <span class="ev-entry-go">응모하기 ›</span>
       </button>
       <div class="calc-form-row">
@@ -1366,8 +1376,8 @@
       <h3 class="reminder-modal-title">감사 이벤트 응모</h3>
       <p class="reminder-modal-desc">추첨을 통해 커피 기프티콘을 보내드려요.</p>
       <dl class="ev-schedule">
-        <dt>응모 기간</dt><dd>12월 24일(목)까지</dd>
-        <dt>기프티콘 발송일</dt><dd>12월 25일(금)</dd>
+        <dt>응모 기간</dt><dd>12월 30일(수)까지</dd>
+        <dt>기프티콘 발송일</dt><dd>12월 31일(목)~1월 1일(금)</dd>
         <dt>받는 방법</dt><dd>문자 또는 카카오톡</dd>
       </dl>
       <div class="calc-form-row">
@@ -1487,9 +1497,10 @@
   </div>
 
   <!-- pdf.min.js는 자체점검 보고서 화면 진입 시 app.js의 ensurePdfJs()가 동적 로드 -->
-  <script src="./app.js?v=306"></script>
+  <script src="./app.js?v=307"></script>
   <script src="./facilities-data-v2.js?v=305"></script>
   <script src="./facilities.js?v=301"></script>
+  <script src="./assets/pets/home-ilgu.js?v=14"></script>
   <script>
   (() => {
     const canvas = document.getElementById('sakuraCanvas');

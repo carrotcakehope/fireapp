@@ -45,13 +45,14 @@ function trackMenuClick(menuName) {
 // ── 패치노트 설정 (여기만 수정하면 됩니다) ──────────────────────────────
 const PATCH_NOTES = {
   version: "v1.1.3",
-  date: "2026-12-11",
+  date: "2026-12-22",
   // type: notice(맨 위 문장) / event(감사 이벤트 카드, 마감 후 자동으로 빠짐) / new(아이콘 카드) / improve(바뀐 점) / fix(고친 점)
-  // new 항목은 desc(한 줄 설명), icon(index.html의 <symbol> id), accent(red/green/blue/amber),
+  // new 항목은 desc(한 줄 설명), icon(index.html의 <symbol> id) 또는 img(그림 파일), accent(red/green/blue/amber),
   // open(누르면 실행할 메인 메뉴 버튼 id)을 선택으로 적는다.
   // 없는 type은 자동으로 빠진다.
   items: [
-    { type: "event",   text: "응원해주신 덕분에 이 앱이 소방청 하반기 특별성과에 선정됐습니다. 그래서 감사한 마음을 담아 작은 이벤트를 하려고 합니다. 이벤트에 참여해주시면 추첨을 통해 커피 기프티콘을 보내드립니다. '공지사항' 또는 '문의하기'를 통해 이벤트에 참가할 수 있습니다. 평소에 잘 사용해주셔서 정말 감사드립니다." },
+    { type: "event",   title: "12월 30일까지 연장합니다", text: "써주시는 분들에 비해 신청이 적어 기간을 늘렸습니다. <strong>오래 쓰신 분도, 오늘 처음 쓰신 분도 누구나 신청하실 수 있습니다.</strong> 여러분 덕분에 소방청 하반기 특별성과에 선정되어, 감사한 마음을 새해 선물로 돌려드리고 싶습니다. 추첨을 통해 12월 31일~1월 1일에 커피 기프티콘을 보내드립니다. 이름, 전화번호, 한 줄 소감만 적으시면 됩니다." },
+    { type: "new",     text: "일구가 홈 화면에 놀러 왔어요", desc: "검색창 위 일구를 누르면 다른 모습을 보여줘요", img: "./assets/pets/mailpup/summon-face.png" },
     { type: "new",     text: "건축물대장 조회", desc: "메인화면 7번째 메뉴", icon: "i-plan", accent: "blue", open: "open-building-register" },
     { type: "improve", text: "의견보내기 기능 개선" },
     { type: "improve", text: "메인 아이콘 외관 변경" },
@@ -66,12 +67,17 @@ const PATCH_NOTES = {
 // 서버(worker/src/event.js EVENTS)도 같은 id·마감으로 맞춰 둘 것.
 const THANKS_EVENT = {
   id: "2026-thanks",
-  endsAt: Date.parse("2026-12-25T00:00:00+09:00"), // 12월 24일까지 응모
-  deadlineLabel: "12월 24일까지",
+  endsAt: Date.parse("2026-12-31T00:00:00+09:00"), // 12월 30일까지 응모 (24일에서 연장)
+  deadlineLabel: "12월 30일까지",
+  sendLabel: "12월 31일~1월 1일",
   articleUrl: "https://fpn119.co.kr/259938",
 };
 function isThanksEventOpen() {
   return Date.now() < THANKS_EVENT.endsAt;
+}
+function thanksEventDday() {   // "D-8" … "D-1", 마감일 당일은 "오늘 마감"
+  var days = Math.ceil((THANKS_EVENT.endsAt - Date.now()) / 86400000) - 1;
+  return days > 0 ? "D-" + days : "오늘 마감";
 }
 function hasEnteredThanksEvent() {
   try { return localStorage.getItem("eventEntered:" + THANKS_EVENT.id) === "1"; } catch (e) { return false; }
@@ -5954,7 +5960,7 @@ const yearState = {
     yEraChoice: "after2004",
     yOccupancyType: "neighborhood",
     yAutoCalcAreas: "yes",
-    yPermitdate: "2026-12-11",
+    yPermitdate: "2026-12-22",
     yTotalArea: "1500",
     yAboveGroundFloors: "4",
     yBasementFloors: "0",
@@ -19285,7 +19291,7 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
     var entered = hasEnteredThanksEvent();
     eventEntry.classList.remove('hidden');
     eventEntry.disabled = entered;
-    eventEntrySub.textContent = entered ? '응모 완료 · 12월 25일 발송' : THANKS_EVENT.deadlineLabel + ' 응모';
+    eventEntrySub.textContent = entered ? '응모 완료 · ' + THANKS_EVENT.sendLabel + ' 발송' : THANKS_EVENT.deadlineLabel + ' 응모';
     eventEntry.querySelector('.ev-entry-go').classList.toggle('hidden', entered);
   }
   window._syncFeedbackEventEntry = syncEventEntry;
@@ -19634,7 +19640,7 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
 
   function open() {
     if (!isThanksEventOpen()) { showToast('이벤트 응모 기간이 끝났어요.'); return; }
-    if (hasEnteredThanksEvent()) { showToast('이미 응모하셨어요. 12월 25일에 발송해 드릴게요.'); return; }
+    if (hasEnteredThanksEvent()) { showToast('이미 응모하셨어요. ' + THANKS_EVENT.sendLabel + '에 발송해 드릴게요.'); return; }
     setError('');
     modal.classList.remove('hidden');
   }
@@ -19644,8 +19650,19 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
   window._eventIsOpen = function () { return !modal.classList.contains('hidden'); };
   window._eventClose = close;
 
+  // 홈 화면 띠: 응모했거나 마감되면 숨김. 켜둔 채 날이 바뀌어도 맞도록 돌아올 때 다시 계산
+  var strip = document.getElementById('home-event-strip');
+  function syncStrip(entered) {
+    strip.classList.toggle('hidden', !isThanksEventOpen() || entered === true || hasEnteredThanksEvent());
+    document.getElementById('home-event-dday').textContent = thanksEventDday();
+  }
+  syncStrip();
+  strip.addEventListener('click', open);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) syncStrip(); });
+
   function markEntered() {
     try { localStorage.setItem('eventEntered:' + THANKS_EVENT.id, '1'); } catch (e) {}
+    syncStrip(true);
     if (window._syncFeedbackEventEntry) window._syncFeedbackEventEntry();
     document.querySelectorAll('.pn-event-btn').forEach(function (b) { b.disabled = true; b.textContent = '응모 완료'; });
   }
@@ -19703,7 +19720,7 @@ document.getElementById('back-from-report-guide').addEventListener('click', func
             showToast('응모가 완료됐어요. 고맙습니다!');
           } else if (data.error === 'dup') {
             markEntered();
-            setError('이미 응모하셨어요. 12월 25일에 발송해 드릴게요.');
+            setError('이미 응모하셨어요. ' + THANKS_EVENT.sendLabel + '에 발송해 드릴게요.');
           } else if (data.error === 'closed') {
             setError('이벤트 응모 기간이 끝났어요.');
           } else if (res.status === 429 || data.error === 'limit') {
@@ -19910,9 +19927,12 @@ applyDevMode();
   if (isThanksEventOpen()) {
     ofType('event').forEach(function (item) {
       var entered = hasEnteredThanksEvent();
+      // 이미 응모한 사람에게는 신청을 재촉하지 않고 감사 인사만 보여준다
       bodyHtml += '<div class="pn-event">' +
-        '<span class="ev-kicker">감사 이벤트 · ' + THANKS_EVENT.deadlineLabel + '</span>' +
-        '<p class="pn-event-text">' + item.text + '</p>' +
+        '<span class="ev-kicker">감사 이벤트 · ' + THANKS_EVENT.deadlineLabel +
+        ' <b class="pn-event-dday">' + thanksEventDday() + '</b></span>' +
+        '<div class="pn-event-title">' + (entered ? '신청해주셔서 고맙습니다' : item.title) + '</div>' +
+        '<p class="pn-event-text">' + (entered ? '더 많은 분이 함께하실 수 있게 기간을 12월 30일까지 늘렸습니다. 이미 신청하신 분은 다시 신청하지 않으셔도 됩니다. 추첨과 기프티콘 발송은 12월 25일에서 <strong>' + THANKS_EVENT.sendLabel + '</strong>로 바뀌었으니 너그러이 양해 부탁드립니다.' : item.text) + '</p>' +
         '<a class="pn-event-link" href="' + THANKS_EVENT.articleUrl + '" target="_blank" rel="noopener">관련 기사 보기</a>' +
         '<button class="pn-event-btn" type="button"' + (entered ? ' disabled' : '') + '>' +
         (entered ? '응모 완료' : '이벤트 참여하기') + '</button>' +
@@ -19921,7 +19941,9 @@ applyDevMode();
   }
 
   ofType('new').forEach(function (item) {
-    var icon = item.icon
+    var icon = item.img
+      ? '<div class="pn-feature-icon"><img class="ic" src="' + item.img + '" alt=""></div>'
+      : item.icon
       ? '<div class="pn-feature-icon"><svg class="ic a-' + (item.accent || 'red') + '" aria-hidden="true"><use href="#' + item.icon + '"/></svg></div>'
       : '';
     var tag = item.open ? 'button' : 'div';

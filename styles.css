@@ -7608,6 +7608,22 @@ html[data-theme="light"] .fac-photo-source-badge {
   color: var(--text);
 }
 
+.pn-event-title {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.pn-event-dday {
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+}
+
 .pn-event-link {
   display: inline-block;
   margin-top: 4px;
@@ -7621,13 +7637,13 @@ html[data-theme="light"] .fac-photo-source-badge {
   display: block;
   width: 100%;
   margin-top: 10px;
-  padding: 9px 12px;
+  padding: 12px;
   border: 1px solid var(--red);
   border-radius: 10px;
-  background: transparent;
-  color: var(--red);
+  background: var(--red);
+  color: #fff;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -7666,6 +7682,33 @@ html[data-theme="light"] .fac-photo-source-badge {
   font-size: 13px;
   font-weight: 700;
   color: var(--red);
+}
+
+/* 홈 화면 이벤트 띠 (검색창 위) */
+.home-event-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--red) 35%, transparent);
+  border-radius: 12px;
+  background: var(--red-dim);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.home-event-strip.hidden { display: none; }
+.home-event-strip .pn-event-dday { flex-shrink: 0; margin-left: 0; font-size: 11.5px; }
+.home-event-text { flex: 1; min-width: 0; word-break: keep-all; }
+@media (max-width: 540px) {   /* 폰: 두 줄 */
+  .home-event-strip { padding: 8px 12px; }
+  .home-event-text > span { display: block; line-height: 1.4; }
+  .home-event-who { font-size: 12px; letter-spacing: -0.3px; color: var(--text-muted); }
 }
 
 .ev-schedule {
@@ -8688,7 +8731,7 @@ html[data-theme="winter"] .reminder-date-urgent { color: var(--red); }
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-.home-search-wrap:focus-within .home-search-inner {
+.home-search-inner:focus-within {
   border-color: var(--red);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 10%, transparent);
 }
@@ -10053,3 +10096,34 @@ html.fac-review .nf-unv { background: rgba(255, 196, 0, 0.18); border-bottom: 2p
   .home-weather-temp { font-size: 13px; }
   .home-weather-sub { gap: 6px; }
 }
+
+/* 홈 픽셀 일구 (이벤트성): 검색창(이벤트 띠가 있으면 띠) 위에 서 있다. 머리말의 빈 곳에 겹쳐 놓아 메뉴를 밀지 않는다 (동작은 assets/pets/home-ilgu.js) */
+.home-ilgu-stand { position: relative; height: 0; }
+.home-ilgu {
+  position: absolute;
+  bottom: calc(100% + 1px);
+  right: 230px;
+  width: 180px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.home-ilgu canvas { display: block; width: 100%; image-rendering: pixelated; }
+.home-ilgu:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+/* 머리말에 빈자리가 없는 폭이거나 답변 알림 줄이 떠 있으면, 겹치지 않게 검색창을 내려 자리를 만든다 */
+@media (min-width: 541px) and (max-width: 699px) {
+  .home-search-wrap { padding-top: 112px; }
+}
+@media (max-width: 540px) {
+  .home-ilgu { left: 4px; right: auto; width: 160px; }
+}
+@media (max-width: 370px) {
+  .home-ilgu { left: 0; width: 144px; }
+}
+.home-reply-card:not(.hidden) ~ .home-search-wrap { padding-top: 112px; }
+/* 픽셀 일구가 있는 동안은 기존 "일구 부르기"(버튼·도우미·이용 안내)를 숨긴다. index.html에서 #home-ilgu를 지우면 저절로 다시 나온다 */
+body:has(#home-ilgu) :is(.ilgu-summon-btn, .ilgu-assistant, .guide-ilgu-assistant) { display: none !important; }
+body:has(#home-ilgu) .topbar .ilgu-summon-btn + .theme-toggle-btn { margin-left: auto; }
+body:has(#home-ilgu) .guide-ilgu-assistant + .section-label { margin-top: 24px; }

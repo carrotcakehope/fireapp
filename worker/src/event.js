@@ -9,12 +9,12 @@ import { tg, shortHash, esc } from "./feedback.js";
 const EVENTS = {
   "2026-thanks": {
     title: "감사 이벤트",
-    endsAt: Date.parse("2026-12-25T00:00:00+09:00"), // 12월 24일까지 응모
+    endsAt: Date.parse("2026-12-31T00:00:00+09:00"), // 12월 30일까지 응모 (24일에서 연장)
   },
 };
 const MAX_NAME = 20;
 const MAX_MESSAGE = 300;
-const LIMIT_IP = 15;   // 같은 IP 이벤트 전체 기간 (소방서처럼 한 IP를 여럿이 쓸 수 있어 넉넉히)
+const LIMIT_IP = 200;  // 같은 IP 이벤트 전체 기간 (소방서처럼 한 IP를 여럿이 쓸 수 있어 넉넉히)
 const LIMIT_ALL = 500; // 이벤트 전체
 const KEEP_TTL = 60 * 60 * 24 * 40;
 
